@@ -1,0 +1,36 @@
+{
+  "name": "@reya-deployments/collateral-oft",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LayerZero lockboxes and OFTs for Reya collateral: the pinned build of LayerZero's Console contracts, the Cannon package made from it, and the tools and tests for the lanes.",
+  "scripts": {
+    "oft:build": "forge build --sizes",
+    "oft:test": "forge test -vvv",
+    "oft:fmt:check": "forge fmt --check",
+    "oft:clean": "forge clean && rm -rf cache out",
+    "oft:cannon:build": "cannonfiles/build.sh"
+  },
+  "devDependencies": {
+    "@layerzerolabs/console-oft-evm-contracts": "1.2.102",
+    "@layerzerolabs/lz-evm-messagelib-v2": "npm:@layerzerolabs/protocol-v2-messagelib-evm-contracts@1.2.102",
+    "@layerzerolabs/lz-evm-protocol-v2": "npm:@layerzerolabs/protocol-v2-evm-contracts@1.2.102",
+    "@layerzerolabs/lz-evm-v1-0.7": "npm:@layerzerolabs/protocol-v1-0.7-evm-contracts@1.2.102",
+    "@layerzerolabs/oapp-evm-contracts": "1.2.20",
+    "@layerzerolabs/oapp-upgradeable-evm-contracts": "1.2.20",
+    "@layerzerolabs/oft-evm-contracts": "1.2.20",
+    "@layerzerolabs/oft-upgradeable-evm-contracts": "1.2.20",
+    "@layerzerolabs/proxy-v5-6-evm-contracts": "1.2.102",
+    "@layerzerolabs/utils-evm-contracts": "1.2.20",
+    "@layerzerolabs/utils-upgradeable-evm-contracts": "1.2.20",
+    "@openzeppelin/contracts": "5.6.1",
+    "@openzeppelin/contracts-upgradeable": "5.6.1",
+    "forge-std": "github:foundry-rs/forge-std#v1.8.0",
+    "solidity-bytes-utils": "0.8.4"
+  },
+  "engines": {
+    "node": ">=18.16.0"
+  },
+  "installConfig": {
+    "hoistingLimits": "workspaces"
+  }
+}

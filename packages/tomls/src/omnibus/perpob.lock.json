@@ -1,0 +1,28 @@
+{
+  "//": "Immutable router sources shared by mainnet and devnet. Core 1.1.7, PassivePerp 1.1.5 and OrdersGateway 1.1.5 add account custom risk values on single-cell risk blocks (custom leverage, network #770); Core 1.1.7 also stops routing ranked liquidations and getAccountBlockExposuresByMarket. All three are built from network 171afec97, the merge of #770, with Cannon 2.23.0, and completed devnet 1.1.27 runs these exact artifacts. Periphery 1.1.5 adds collateral over LayerZero and the maximum native fee (network #771) on top of 1.1.3, which checks the final withdrawal receiver; it is built from network 08714ec40, the head of #771, whose Periphery tree is the one of c4c66696b on main, and it is the artifact devnet has run since 26 November 2026 (reya_devnet.lock.json pins the same two blobs). Final cutover still requires the approved release manifest.",
+  "chainId": 13370,
+  "packages": {
+    "reya-orders-gateway:1.1.5@router": {
+      "deploy": "QmQPr4TBss6weWrr2Kmx1hhiAe21CynmzLrHd7zmQe6Vzh",
+      "misc": "QmPYGWDMTB1WNaMRYqm5voYqnDCD3e3tdomzwV2Hj2ideh"
+    },
+    "reya-periphery:1.1.5@router": {
+      "deploy": "QmfZ3QB6fFkyCV2dzGDvUcTRTcfeLXQ6gvvURtb7vRpJ8x",
+      "misc": "QmRCXBvrnqzFgXcC5Tkgp8RtaZCVdr1jrbFWsRAAasFur4"
+    },
+    "reya-core:1.1.7@router": {
+      "deploy": "QmTufyFe7B5RssYdqu3CEvU7HyBZjJyn7B5MdvbzKzKREF",
+      "misc": "QmbF1W7gbaAd7MyZUuHvwqz3QqWjGEtziep2WQeGK5C7Sx"
+    },
+    "reya-instrument-passive-perp:1.1.5@router": {
+      "deploy": "QmNidFPPHXz9G1bV4cwN2jARvUGQLswPtSvibRbGjpafgR",
+      "misc": "QmariAQzuWLchYb8gfJMfjx9CkBNJpmMCovS6WAdYspqcv"
+    }
+  },
+  "sourceCommits": {
+    "core": "171afec97dc85544aaee89e2876d062749b7cb29",
+    "passivePerp": "171afec97dc85544aaee89e2876d062749b7cb29",
+    "ordersGateway": "171afec97dc85544aaee89e2876d062749b7cb29",
+    "periphery": "08714ec40266a7e75419cba76d7ef3df8d90d74d"
+  }
+}

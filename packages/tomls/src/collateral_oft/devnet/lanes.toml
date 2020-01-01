@@ -1,0 +1,188 @@
+###############################################################################
+# Devnet collateral lanes over LayerZero
+#
+# A lane is one source chain of a token: a lockbox there, paired with its own
+# OFT on Reya Cronos. USDC has two lanes, so two OFTs mint the same token.
+# Both ends of a lane read this file, so the two sides of every limit are set
+# from the same values.
+#
+# Per token:
+# - `Decimals` is the token's, on Reya and on every source chain. Limits are
+#   written in whole tokens and scaled with it, so the read-back checks it
+#   against each chain.
+# - `ReyaErc20` is the token on Reya Cronos, which the OFTs mint and burn.
+# - `MintHolder1`, ... and `BurnHolder1`, ... are what the token's mint and burn
+#   lists hold apart from any OFT, read from the chain on 27 Nov 2026. No step
+#   uses them. The read-back expects exactly these plus the token's OFTs.
+#
+# Per lane, named `<token><SourceChain>`:
+# - `Erc20` is the real token on the source chain, which the lockbox holds.
+# - `Salt` is the CREATE2 salt of both of the lane's contracts. One per lane.
+# - `RetiredOft` is the OFT the lane ran on before these cannonfiles: the one
+#   the scripts deployed on 18 Nov 2026. It is on both of its token's lists and
+#   on the Periphery's list of OFTs until the release that brings in the new
+#   OFT, which takes it off all three (reya_cronos/retired_ofts.toml). Its
+#   lockbox on the source chain is left as it is.
+# - Gas the executor must bring to the destination, enforced on every send:
+#   `ReceiveOnReyaGas` for a plain transfer that mints on Reya,
+#   `ReceiveOnReyaWithCallGas` plus `CallOnReyaGas` for one with a follow-up
+#   call (a deposit into an account), and on the source chain
+#   `ReceiveOnSourceGas` for a plain unlock and `ReceiveOnSourceWithCallGas`
+#   for an unlock that also leaves a follow-up call at the endpoint. Nothing on
+#   a source chain takes such a call, so no gas is enforced for the call
+#   itself: the minimum only makes sure the tokens are unlocked.
+# - Rate limits per `Window` seconds, in whole tokens, gross and per lane. In
+#   each direction the receiving end allows at least what the sending end lets
+#   out, so a transfer over the limit is refused where it is sent. A limit is a
+#   multiple of what an OFT can move, which is 6 decimals.
+#
+# These are the limits each lane has now. The scripts called them the steady
+# ones. A change of a limit here changes it on chain at the next build.
+#
+# A token's address is in a setting named `Erc20`, not `Token`. This file goes
+# to the public mirror, whose secret scan takes a setting with "token" in its
+# name and an address for its value to be a credential, and stops the mirror.
+#
+# After a change here, render the step files again:
+#   node packages/tomls/scripts/render-collateral-oft.mjs devnet --write
+###############################################################################
+[var.collateral_oft_lanes]
+
+# USDC. Its lists hold the Socket controller, a devnet bot wallet (`liquidator10`) and the devnet owner.
+usdcDecimals = "6"
+usdcReyaErc20 = "0xfA27c7c6051344263533cc365274d9569b0272A8"
+usdcMintHolder1 = "0xf565F766EcafEE809EBaF0c71dCd60ad5EfE0F9e"
+usdcMintHolder2 = "0x45556408e543158f74403e882E3C8c23eCD9f732"
+usdcMintHolder3 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+usdcBurnHolder1 = "0xf565F766EcafEE809EBaF0c71dCd60ad5EfE0F9e"
+
+usdcArbitrumSepoliaErc20 = "0x8537307810fC40F4073A12a38554D4Ff78EfFf41"
+usdcArbitrumSepoliaSalt = "devnet-usdc-arbitrum-sepolia"
+usdcArbitrumSepoliaRetiredOft = "0x67f90588a8DcA506390fc9387a490051440b1d99"
+usdcArbitrumSepoliaReceiveOnReyaGas = "250000"
+usdcArbitrumSepoliaReceiveOnReyaWithCallGas = "300000"
+usdcArbitrumSepoliaCallOnReyaGas = "1000000"
+usdcArbitrumSepoliaReceiveOnSourceGas = "150000"
+usdcArbitrumSepoliaReceiveOnSourceWithCallGas = "200000"
+usdcArbitrumSepoliaWindow = "3600"
+usdcArbitrumSepoliaSourceToReyaSend = "5000"
+usdcArbitrumSepoliaSourceToReyaReceive = "6000"
+usdcArbitrumSepoliaReyaToSourceSend = "5000"
+usdcArbitrumSepoliaReyaToSourceReceive = "6000"
+
+usdcOptimismSepoliaErc20 = "0x6D290609b3F5F02D52F28d97C75a443ED8564cBf"
+usdcOptimismSepoliaSalt = "devnet-usdc-optimism-sepolia"
+usdcOptimismSepoliaRetiredOft = "0xC395541B1dFd5A98f00E90b2001b2Bb87c2DbCf6"
+usdcOptimismSepoliaReceiveOnReyaGas = "250000"
+usdcOptimismSepoliaReceiveOnReyaWithCallGas = "300000"
+usdcOptimismSepoliaCallOnReyaGas = "1000000"
+usdcOptimismSepoliaReceiveOnSourceGas = "150000"
+usdcOptimismSepoliaReceiveOnSourceWithCallGas = "200000"
+usdcOptimismSepoliaWindow = "3600"
+usdcOptimismSepoliaSourceToReyaSend = "5000"
+usdcOptimismSepoliaSourceToReyaReceive = "6000"
+usdcOptimismSepoliaReyaToSourceSend = "5000"
+usdcOptimismSepoliaReyaToSourceReceive = "6000"
+
+# WETH. Its lists hold the Socket controller and the devnet owner.
+wethDecimals = "18"
+wethReyaErc20 = "0x2CF56315ACC7E791B1A0135c09d8D5C8dBCD2F14"
+wethMintHolder1 = "0x1529413F38b95cE156f54C34471528B6d0Daf2eb"
+wethMintHolder2 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+wethBurnHolder1 = "0x1529413F38b95cE156f54C34471528B6d0Daf2eb"
+
+wethArbitrumSepoliaErc20 = "0x565810cbfa3Cf1390963E5aFa2fB953795686339"
+wethArbitrumSepoliaSalt = "devnet-weth-arbitrum-sepolia"
+wethArbitrumSepoliaRetiredOft = "0xE7a7c22AE4A3f05d9fDFD5f8F108817128f24cBB"
+wethArbitrumSepoliaReceiveOnReyaGas = "250000"
+wethArbitrumSepoliaReceiveOnReyaWithCallGas = "300000"
+wethArbitrumSepoliaCallOnReyaGas = "1000000"
+wethArbitrumSepoliaReceiveOnSourceGas = "150000"
+wethArbitrumSepoliaReceiveOnSourceWithCallGas = "200000"
+wethArbitrumSepoliaWindow = "3600"
+wethArbitrumSepoliaSourceToReyaSend = "1.5"
+wethArbitrumSepoliaSourceToReyaReceive = "1.8"
+wethArbitrumSepoliaReyaToSourceSend = "1.5"
+wethArbitrumSepoliaReyaToSourceReceive = "1.8"
+
+# WBTC. Its lists hold the Socket controller and the devnet owner.
+wbtcDecimals = "8"
+wbtcReyaErc20 = "0x459374F3f3E92728bCa838DfA8C95E706FE67E8a"
+wbtcMintHolder1 = "0x48995c8Cd604B6d473fC094d9BFA936dA962E2Be"
+wbtcMintHolder2 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+wbtcBurnHolder1 = "0x48995c8Cd604B6d473fC094d9BFA936dA962E2Be"
+
+wbtcArbitrumSepoliaErc20 = "0x1019958C2BD43B882a4e1349337a32Ef9563FC4D"
+wbtcArbitrumSepoliaSalt = "devnet-wbtc-arbitrum-sepolia"
+wbtcArbitrumSepoliaRetiredOft = "0xB52aD2C98e5bbDC014CFc1e3c2b5345919a7fC61"
+wbtcArbitrumSepoliaReceiveOnReyaGas = "250000"
+wbtcArbitrumSepoliaReceiveOnReyaWithCallGas = "300000"
+wbtcArbitrumSepoliaCallOnReyaGas = "1000000"
+wbtcArbitrumSepoliaReceiveOnSourceGas = "150000"
+wbtcArbitrumSepoliaReceiveOnSourceWithCallGas = "200000"
+wbtcArbitrumSepoliaWindow = "3600"
+wbtcArbitrumSepoliaSourceToReyaSend = "0.05"
+wbtcArbitrumSepoliaSourceToReyaReceive = "0.06"
+wbtcArbitrumSepoliaReyaToSourceSend = "0.05"
+wbtcArbitrumSepoliaReyaToSourceReceive = "0.06"
+
+# wstETH. Its lists hold the Socket controller.
+wstethDecimals = "18"
+wstethReyaErc20 = "0xDF52410A19298FE168c900513e762adaD00C42b1"
+wstethMintHolder1 = "0x7C43B88F6AefFD221816436357FB1510c62EF513"
+wstethBurnHolder1 = "0x7C43B88F6AefFD221816436357FB1510c62EF513"
+
+wstethArbitrumSepoliaErc20 = "0xDF52410A19298FE168c900513e762adaD00C42b1"
+wstethArbitrumSepoliaSalt = "devnet-wsteth-arbitrum-sepolia"
+wstethArbitrumSepoliaRetiredOft = "0x1A766aa9b880aA3B1a31cBF588ECC632BFA18f60"
+wstethArbitrumSepoliaReceiveOnReyaGas = "250000"
+wstethArbitrumSepoliaReceiveOnReyaWithCallGas = "300000"
+wstethArbitrumSepoliaCallOnReyaGas = "1000000"
+wstethArbitrumSepoliaReceiveOnSourceGas = "150000"
+wstethArbitrumSepoliaReceiveOnSourceWithCallGas = "200000"
+wstethArbitrumSepoliaWindow = "3600"
+wstethArbitrumSepoliaSourceToReyaSend = "1.2"
+wstethArbitrumSepoliaSourceToReyaReceive = "1.5"
+wstethArbitrumSepoliaReyaToSourceSend = "1.2"
+wstethArbitrumSepoliaReyaToSourceReceive = "1.5"
+
+# USDe. Its lists hold the Socket controller.
+usdeDecimals = "18"
+usdeReyaErc20 = "0xDca6971c26fDEE0536Fdff076D063643f7810621"
+usdeMintHolder1 = "0x9f1f05Be3A595C93B604a8d5582B6ba8ED057b74"
+usdeBurnHolder1 = "0x9f1f05Be3A595C93B604a8d5582B6ba8ED057b74"
+
+usdeArbitrumSepoliaErc20 = "0xDca6971c26fDEE0536Fdff076D063643f7810621"
+usdeArbitrumSepoliaSalt = "devnet-usde-arbitrum-sepolia"
+usdeArbitrumSepoliaRetiredOft = "0xf3cc3E7a95278e6DEf084422C5b1A4446b72E3d8"
+usdeArbitrumSepoliaReceiveOnReyaGas = "250000"
+usdeArbitrumSepoliaReceiveOnReyaWithCallGas = "300000"
+usdeArbitrumSepoliaCallOnReyaGas = "1000000"
+usdeArbitrumSepoliaReceiveOnSourceGas = "150000"
+usdeArbitrumSepoliaReceiveOnSourceWithCallGas = "200000"
+usdeArbitrumSepoliaWindow = "3600"
+usdeArbitrumSepoliaSourceToReyaSend = "5000"
+usdeArbitrumSepoliaSourceToReyaReceive = "6000"
+usdeArbitrumSepoliaReyaToSourceSend = "5000"
+usdeArbitrumSepoliaReyaToSourceReceive = "6000"
+
+# sUSDe. Its lists hold the Socket controller and the devnet owner.
+susdeDecimals = "18"
+susdeReyaErc20 = "0x08A766935478A1632FA776DCEbD3E75Ce88A1034"
+susdeMintHolder1 = "0x23e8Bf0eA7581d0BF82Ff918ea831b96fc62f718"
+susdeMintHolder2 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+susdeBurnHolder1 = "0x23e8Bf0eA7581d0BF82Ff918ea831b96fc62f718"
+
+susdeArbitrumSepoliaErc20 = "0xeF642117fC6d88cd7EfE81fa0DaCAb196102f2AE"
+susdeArbitrumSepoliaSalt = "devnet-susde-arbitrum-sepolia"
+susdeArbitrumSepoliaRetiredOft = "0xDca0BFD99d91c85B67996285b49D7001D77be3ff"
+susdeArbitrumSepoliaReceiveOnReyaGas = "250000"
+susdeArbitrumSepoliaReceiveOnReyaWithCallGas = "300000"
+susdeArbitrumSepoliaCallOnReyaGas = "1000000"
+susdeArbitrumSepoliaReceiveOnSourceGas = "150000"
+susdeArbitrumSepoliaReceiveOnSourceWithCallGas = "200000"
+susdeArbitrumSepoliaWindow = "3600"
+susdeArbitrumSepoliaSourceToReyaSend = "5000"
+susdeArbitrumSepoliaSourceToReyaReceive = "6000"
+susdeArbitrumSepoliaReyaToSourceSend = "5000"
+susdeArbitrumSepoliaReyaToSourceReceive = "6000"

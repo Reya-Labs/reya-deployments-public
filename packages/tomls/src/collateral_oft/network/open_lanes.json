@@ -1,0 +1,10 @@
+{
+  "//": [
+    "The lanes whose peers are set, each with the libraries, the executor, the confirmations and the verifiers it was",
+    "opened with. packages/tests/scripts/collateral-oft-static.test.mjs fails while chains.toml says anything else for",
+    "a lane listed here, so that a setup step run again never re-points an open lane. List a lane right after its",
+    "peers are set: COLLATERAL_OFT_OPEN_LANES=<lane>,<lane> yarn test:collateral-oft-static. No lane has been opened",
+    "with these cannonfiles yet."
+  ],
+  "lanes": {}
+}

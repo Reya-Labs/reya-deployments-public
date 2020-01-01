@@ -1,0 +1,26 @@
+# Devnet CP1 row for test REYA: listed in margin pool 1 at zero margin value.
+#   - cap 0;
+#   - price 0, from the constant node of devnet/oracle_manager/constant_zero.toml;
+#   - depositingEnabled false, and no auto-exchange access step.
+# Spot accounts belong to no pool and trade REYA on the REYA/rUSD pair (devnet/core/tokens/reya.toml).
+#
+# Like the other reused Cronos collaterals it runs after core_configure_protocol, when the node resolves on
+# devnet's own manager. The pool's collateral limit goes from 15 to 16 for it (cp1Rusd_maxCollaterals) and is
+# raised first: Core checks it after the add. The haircut must be under 1 for Core to accept the row.
+[invoke.cp_1rusd_set_reya_config]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setCollateralConfig"
+args = [
+    "<%= settings.cp1RusdId %>",
+    "<%= settings.reyaProxy %>",
+    { depositingEnabled = false, cap = "0", withdrawalWindowSize_DEPRECATED = "0", withdrawalTvlPercentageLimit_DEPRECATED = "0", autoExchangeThreshold = "0", autoExchangeInsuranceFee = "0", autoExchangeDustThreshold = "0", bidSubmissionFee = "0" },
+    { collateralAddress = "<%= settings.cp1Rusd_reyaParentConfig_collateralAddress %>", priceHaircut = "<%= parseEther(settings.cp1Rusd_reyaParentConfig_priceHaircutUnscaled) %>", autoExchangeDiscount = "<%= parseEther(settings.cp1Rusd_reyaParentConfig_autoExchangeDiscountUnscaled) %>", oracleNodeId = "<%= settings.reyaZeroPriceNodeId %>" },
+]
+depends = [
+    "var.cp_1rusd_vars",
+    "invoke.market_1eth_set_cp_limits",
+    "invoke.cp_1rusd_set_rusd_config",
+    "invoke.core_configure_protocol",
+    "invoke.oracle_manager_register_node_reya_zero_price",
+]

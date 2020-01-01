@@ -1,0 +1,21 @@
+###############################################################################
+# The packages a later stage reads an earlier one from (devnet)
+#
+# The order on devnet:
+#   1. the lanes package on each of the three chains (lanes.toml);
+#   2. the omnibus release that lets the OFTs mint and burn their token and
+#      allows them on the Periphery;
+#   3. the peers package on each of the three chains (peers.toml).
+#
+# Each stage names what it reads here, with its version. Cannon hands a
+# package's record to another build only when every step of it has run.
+###############################################################################
+# Neither setting is named `...Package`: in this repository a setting of that name is a clone source, which
+# the lock must pin and the prime step copies. These two are records a later stage pulls.
+[var.collateral_oft_stages]
+# The version of the lanes package that is live and published. Cannon's registry takes a version once, so a change
+# to deployed lanes is the next version (commons_lanes.toml), built from this one, and this line moves to it once
+# that version is executed and published on every chain.
+collateralLanesRecord = "reya-devnet-collateral-lanes:1.0.1@main"
+# The first omnibus release that includes reya_cronos/token_rights.toml. Reya's peers wait for it.
+collateralRightsRecord = "reya-devnet-omnibus:1.1.23@main"

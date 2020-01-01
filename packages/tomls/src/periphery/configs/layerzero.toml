@@ -1,0 +1,450 @@
+###############################################################################
+# Periphery LayerZero Config (Mainnet, Periphery router 1.1.5)
+#
+# What the Periphery needs to take a collateral over its LayerZero lane, lane by
+# lane. A lane is here once its OFT is the Reya Safe's and can mint and burn
+# (collateral_oft/network/handover_lanes.json): USDe from Ethereum since 1.1.21,
+# and from 1.1.24 USDC from Arbitrum and WETH, WBTC, wstETH and sUSDe from
+# Ethereum, in the release that gives their OFTs the two rights.
+# The OFT is a separate contract that mints the existing token when funds arrive
+# and burns it when they leave. Its address is read from Cannon's record of the
+# lanes ([var.layerzero_collateral_ofts] of the omnibus).
+#
+# Four owner calls per lane:
+#   1. allow the OFT (authorizedOFT). An allowlisted OFT is fully trusted.
+#   2. set the route: (token, endpoint id of the other chain) -> OFT. The row
+#      opens both directions: a deposit that arrives through the OFT is credited
+#      only when the OFT is the route for its token and the chain the message
+#      came from, and a withdrawal leaves through it.
+#   3. set the maximum LayerZero native fee the Periphery pays for one
+#      withdrawal of that token to that destination. A withdrawal is refused
+#      while no maximum is set.
+#   4. set the static withdraw fee for that token and destination, last. A
+#      withdrawal reverts until this row exists, and it is what clients read to
+#      offer the route.
+#
+# The routes and the fees share their tables with Socket's. Socket's routes are
+# keyed by chain id (1 for Ethereum, 42161 for Arbitrum) and these by LayerZero
+# endpoint id (30101 and 30110); its fees by the connector's address and these by
+# the endpoint id written as an address. So the two never meet: no Socket
+# connector and no Socket fee is touched.
+#
+# USDC's rows serve rUSD as well, which is unwrapped on the way out and leaves as
+# USDC: a withdrawal of rUSD from an account and one from the passive pool. Its
+# route also lets USDC that arrives stake into the pool.
+#
+# REYA is its own OFT and is on the Periphery since before this router: allowed,
+# with a withdraw fee towards Ethereum and no route row. From 1.1.5 it needs a
+# maximum native fee as well, or its withdrawals over LayerZero are refused. That
+# one call is the last block of this file, and it is why it runs in the same
+# transaction as the upgrade.
+#
+# Allow only an OFT whose token() was read back and is the collateral it is
+# listed under here, and only the OFT of a lane that is handed over: the
+# Periphery trusts what it lists, so the OFT must be the Reya Safe's first. The
+# static check holds this file to the lanes that handover_lanes.json has at
+# `rights` or past it. No step here names the Safe's own steps for a lane
+# (accept, mint, burn).
+###############################################################################
+
+#####################################
+# USDe <-> Ethereum
+#####################################
+[invoke.periphery_allow_usde_ethereum_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.usdeEthereumOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy", "var.layerzero_collateral_ofts"]
+
+[invoke.periphery_set_usde_ethereum_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= contracts.USDEProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= settings.usdeEthereumOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_usde_proxy",
+    "invoke.periphery_allow_usde_ethereum_oft",
+    "var.chain_ids",
+    "var.layerzero_collateral_ofts",
+]
+
+[invoke.periphery_set_usde_ethereum_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= contracts.USDEProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= parseEther(settings.usdeEthereumMaxLzNativeFeeEth) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_usde_proxy",
+    "var.chain_ids",
+    "var.periphery_layerzero_max_native_fees",
+]
+
+[invoke.periphery_set_usde_ethereum_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= contracts.USDEProxy.address %>",
+    "<%= '0x' + parseInt(settings.ethereumEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.usdeEthereumLzWithdrawFeeUnscaled, parseInt(settings.usdeTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_usde_proxy",
+    "invoke.periphery_set_usde_ethereum_oft_route",
+    "invoke.periphery_set_usde_ethereum_max_lz_native_fee",
+    "var.chain_ids",
+    "var.periphery_layerzero_withdraw_fees",
+]
+
+#####################################
+# USDC <-> Arbitrum
+#####################################
+[invoke.periphery_allow_usdc_arbitrum_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.usdcArbitrumOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy", "var.layerzero_collateral_ofts"]
+
+[invoke.periphery_set_usdc_arbitrum_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= contracts.USDCProxy.address %>",
+    "<%= settings.arbitrumEid %>",
+    "<%= settings.usdcArbitrumOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_usdc_proxy",
+    "invoke.periphery_allow_usdc_arbitrum_oft",
+    "var.chain_ids",
+    "var.layerzero_collateral_ofts",
+]
+
+[invoke.periphery_set_usdc_arbitrum_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= contracts.USDCProxy.address %>",
+    "<%= settings.arbitrumEid %>",
+    "<%= parseEther(settings.usdcArbitrumMaxLzNativeFeeEth) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_usdc_proxy",
+    "var.chain_ids",
+    "var.periphery_layerzero_max_native_fees",
+]
+
+[invoke.periphery_set_usdc_arbitrum_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= contracts.USDCProxy.address %>",
+    "<%= '0x' + parseInt(settings.arbitrumEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.usdcArbitrumLzWithdrawFeeUnscaled, parseInt(settings.usdcTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_usdc_proxy",
+    "invoke.periphery_set_usdc_arbitrum_oft_route",
+    "invoke.periphery_set_usdc_arbitrum_max_lz_native_fee",
+    "var.chain_ids",
+    "var.periphery_layerzero_withdraw_fees",
+]
+
+#####################################
+# WETH <-> Ethereum
+#####################################
+[invoke.periphery_allow_weth_ethereum_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.wethEthereumOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy", "var.layerzero_collateral_ofts"]
+
+[invoke.periphery_set_weth_ethereum_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= contracts.WETHProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= settings.wethEthereumOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_weth_proxy",
+    "invoke.periphery_allow_weth_ethereum_oft",
+    "var.chain_ids",
+    "var.layerzero_collateral_ofts",
+]
+
+[invoke.periphery_set_weth_ethereum_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= contracts.WETHProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= parseEther(settings.wethEthereumMaxLzNativeFeeEth) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_weth_proxy",
+    "var.chain_ids",
+    "var.periphery_layerzero_max_native_fees",
+]
+
+[invoke.periphery_set_weth_ethereum_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= contracts.WETHProxy.address %>",
+    "<%= '0x' + parseInt(settings.ethereumEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.wethEthereumLzWithdrawFeeUnscaled, parseInt(settings.wethTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_weth_proxy",
+    "invoke.periphery_set_weth_ethereum_oft_route",
+    "invoke.periphery_set_weth_ethereum_max_lz_native_fee",
+    "var.chain_ids",
+    "var.periphery_layerzero_withdraw_fees",
+]
+
+#####################################
+# WBTC <-> Ethereum
+#####################################
+[invoke.periphery_allow_wbtc_ethereum_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.wbtcEthereumOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy", "var.layerzero_collateral_ofts"]
+
+[invoke.periphery_set_wbtc_ethereum_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= contracts.WBTCProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= settings.wbtcEthereumOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_wbtc_proxy",
+    "invoke.periphery_allow_wbtc_ethereum_oft",
+    "var.chain_ids",
+    "var.layerzero_collateral_ofts",
+]
+
+[invoke.periphery_set_wbtc_ethereum_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= contracts.WBTCProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= parseEther(settings.wbtcEthereumMaxLzNativeFeeEth) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_wbtc_proxy",
+    "var.chain_ids",
+    "var.periphery_layerzero_max_native_fees",
+]
+
+[invoke.periphery_set_wbtc_ethereum_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= contracts.WBTCProxy.address %>",
+    "<%= '0x' + parseInt(settings.ethereumEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.wbtcEthereumLzWithdrawFeeUnscaled, parseInt(settings.wbtcTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_wbtc_proxy",
+    "invoke.periphery_set_wbtc_ethereum_oft_route",
+    "invoke.periphery_set_wbtc_ethereum_max_lz_native_fee",
+    "var.chain_ids",
+    "var.periphery_layerzero_withdraw_fees",
+]
+
+#####################################
+# wstETH <-> Ethereum
+#####################################
+[invoke.periphery_allow_wsteth_ethereum_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.wstethEthereumOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy", "var.layerzero_collateral_ofts"]
+
+[invoke.periphery_set_wsteth_ethereum_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= contracts.WSTETHProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= settings.wstethEthereumOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_wsteth_proxy",
+    "invoke.periphery_allow_wsteth_ethereum_oft",
+    "var.chain_ids",
+    "var.layerzero_collateral_ofts",
+]
+
+[invoke.periphery_set_wsteth_ethereum_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= contracts.WSTETHProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= parseEther(settings.wstethEthereumMaxLzNativeFeeEth) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_wsteth_proxy",
+    "var.chain_ids",
+    "var.periphery_layerzero_max_native_fees",
+]
+
+[invoke.periphery_set_wsteth_ethereum_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= contracts.WSTETHProxy.address %>",
+    "<%= '0x' + parseInt(settings.ethereumEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.wstethEthereumLzWithdrawFeeUnscaled, parseInt(settings.wstethTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_wsteth_proxy",
+    "invoke.periphery_set_wsteth_ethereum_oft_route",
+    "invoke.periphery_set_wsteth_ethereum_max_lz_native_fee",
+    "var.chain_ids",
+    "var.periphery_layerzero_withdraw_fees",
+]
+
+#####################################
+# sUSDe <-> Ethereum
+#####################################
+[invoke.periphery_allow_susde_ethereum_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.susdeEthereumOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy", "var.layerzero_collateral_ofts"]
+
+[invoke.periphery_set_susde_ethereum_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= contracts.SUSDEProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= settings.susdeEthereumOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_susde_proxy",
+    "invoke.periphery_allow_susde_ethereum_oft",
+    "var.chain_ids",
+    "var.layerzero_collateral_ofts",
+]
+
+[invoke.periphery_set_susde_ethereum_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= contracts.SUSDEProxy.address %>",
+    "<%= settings.ethereumEid %>",
+    "<%= parseEther(settings.susdeEthereumMaxLzNativeFeeEth) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_susde_proxy",
+    "var.chain_ids",
+    "var.periphery_layerzero_max_native_fees",
+]
+
+[invoke.periphery_set_susde_ethereum_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= contracts.SUSDEProxy.address %>",
+    "<%= '0x' + parseInt(settings.ethereumEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.susdeEthereumLzWithdrawFeeUnscaled, parseInt(settings.susdeTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.upgrade_susde_proxy",
+    "invoke.periphery_set_susde_ethereum_oft_route",
+    "invoke.periphery_set_susde_ethereum_max_lz_native_fee",
+    "var.chain_ids",
+    "var.periphery_layerzero_withdraw_fees",
+]
+
+#####################################
+# REYA -> Ethereum: the maximum its existing withdrawals need from 1.1.5
+#####################################
+[invoke.periphery_set_reya_ethereum_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= settings.reyaProxy %>",
+    "<%= settings.ethereumEid %>",
+    "<%= parseEther(settings.reyaEthereumMaxLzNativeFeeEth) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "var.chain_ids",
+    "var.periphery_layerzero_max_native_fees",
+]

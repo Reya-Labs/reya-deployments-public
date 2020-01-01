@@ -1,0 +1,181 @@
+###############################################################################
+# Mainnet collateral lanes over LayerZero
+#
+# Nothing here has been deployed. Every value in this file is decided. See
+# chains.toml for the values of the chains, confirmed on 10 Dec 2026.
+#
+# Six lanes, one source chain per token: USDC from Arbitrum, and WETH, WBTC,
+# wstETH, USDe and sUSDe from Ethereum. A lane is a lockbox on the source chain,
+# paired with its own OFT on Reya Network.
+#
+# Decided, and where each value comes from:
+# - `ReyaErc20`: the token on Reya Network. Symbol, decimals and owner (the
+#   Reya Safe) were read from the chain on 27 Nov 2026.
+# - `MintHolder1` and `BurnHolder1`: what each token's mint and burn lists hold
+#   today, which is its Socket controller alone on both (read on 26 Nov 2026).
+#   No step uses them. The read-back expects exactly these plus the OFT.
+# - `Erc20`: the real token on the source chain. Symbol and decimals were read
+#   from the chain on 27 Nov 2026, and for sUSDe the balance its Socket vault
+#   holds in it. Confirm the other five against their vaults before a build.
+# - The enforced gas: 250,000 for a plain transfer that mints on Reya, 300,000
+#   plus 1,000,000 for one with a follow-up call, and on the source chain
+#   150,000 for a plain unlock and 200,000 for an unlock that also leaves a
+#   follow-up call at the endpoint. Nothing on a source chain takes such a
+#   call, so no gas is enforced for the call itself: the minimum only makes
+#   sure the tokens are unlocked.
+# - `Salt`: one per lane. Changing one moves both of that lane's addresses.
+# - The four limits of each lane and their window, decided on 30 Nov 2026. They
+#   are in whole tokens per window, written below as what the sending end lets
+#   out / what the receiving end accepts:
+#
+#                       into Reya            out of Reya          out of Reya,
+#                                            (as deployed)        later
+#     USDC, Arbitrum    500,000 / 600,000    125,000 / 150,000    250,000 / 300,000
+#     sUSDe, Ethereum   400,000 / 480,000    100,000 / 120,000    200,000 / 240,000
+#     USDe, Ethereum    200,000 / 240,000     50,000 /  60,000    100,000 / 120,000
+#     WETH, Ethereum        120 / 144             30 / 36              60 / 72
+#     wstETH, Ethereum      100 / 120             25 / 30              50 / 60
+#     WBTC, Ethereum          3 / 3.6           0.75 / 0.9            1.5 / 1.8
+#
+#   - The window is 3 hours on every lane, in both directions. An allowance
+#     refills continuously, in full every window, so a transfer larger than
+#     what is left waits hours and not a day.
+#   - Out of Reya is sized in dollars: later about $250k at once for USDC and
+#     sUSDe and about $100k for the other four, in round token amounts at the
+#     prices of 29 Nov 2026. The lanes are deployed with half of that, which
+#     is what this file holds. The last column is not set by any step here:
+#     it is a change of limits made once the lanes have run in production
+#     (docs/collateral-oft-cannon.md, "Changing lanes that are deployed"). The
+#     token amounts follow prices, so they need a review when ETH or BTC moves
+#     a lot.
+#   - Into Reya is twice the later value out of Reya, and above every deposit
+#     a user made in the 12 weeks to 29 Nov 2026. A real deposit needs no
+#     limit. The OFT mints when a message arrives, so the limit is on what
+#     could be minted with nothing locked behind it if a message were ever
+#     forged or wrongly verified. It also caps how fast funds can be moved
+#     onto a lane.
+#   - The receiving end is a fifth above the sending end, so a transfer over
+#     the limit is refused where it is sent and does not wait where it lands.
+#
+# A token's address is in a setting named `Erc20`, not `Token`. This file goes
+# to the public mirror, whose secret scan takes a setting with "token" in its
+# name and an address for its value to be a credential, and stops the mirror.
+#
+# After a change here, render the step files again:
+#   node packages/tomls/scripts/render-collateral-oft.mjs network --write
+###############################################################################
+[var.collateral_oft_lanes]
+
+# USDC, from Arbitrum.
+usdcDecimals = "6"
+usdcReyaErc20 = "0x3B860c0b53f2e8bd5264AA7c3451d41263C933F2"
+usdcMintHolder1 = "0x1d43076909Ca139BFaC4EbB7194518bE3638fc76"
+usdcBurnHolder1 = "0x1d43076909Ca139BFaC4EbB7194518bE3638fc76"
+
+usdcArbitrumErc20 = "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+usdcArbitrumSalt = "network-usdc-arbitrum"
+usdcArbitrumReceiveOnReyaGas = "250000"
+usdcArbitrumReceiveOnReyaWithCallGas = "300000"
+usdcArbitrumCallOnReyaGas = "1000000"
+usdcArbitrumReceiveOnSourceGas = "150000"
+usdcArbitrumReceiveOnSourceWithCallGas = "200000"
+usdcArbitrumWindow = "10800"
+usdcArbitrumSourceToReyaSend = "500000"
+usdcArbitrumSourceToReyaReceive = "600000"
+usdcArbitrumReyaToSourceSend = "125000"
+usdcArbitrumReyaToSourceReceive = "150000"
+
+# WETH, from Ethereum.
+wethDecimals = "18"
+wethReyaErc20 = "0x6B48C2e6A32077ec17e8Ba0d98fFc676dfab1A30"
+wethMintHolder1 = "0xF0E49Dafc687b5ccc8B31b67d97B5985D1cAC4CB"
+wethBurnHolder1 = "0xF0E49Dafc687b5ccc8B31b67d97B5985D1cAC4CB"
+
+wethEthereumErc20 = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+wethEthereumSalt = "network-weth-ethereum"
+wethEthereumReceiveOnReyaGas = "250000"
+wethEthereumReceiveOnReyaWithCallGas = "300000"
+wethEthereumCallOnReyaGas = "1000000"
+wethEthereumReceiveOnSourceGas = "150000"
+wethEthereumReceiveOnSourceWithCallGas = "200000"
+wethEthereumWindow = "10800"
+wethEthereumSourceToReyaSend = "120"
+wethEthereumSourceToReyaReceive = "144"
+wethEthereumReyaToSourceSend = "30"
+wethEthereumReyaToSourceReceive = "36"
+
+# WBTC, from Ethereum.
+wbtcDecimals = "8"
+wbtcReyaErc20 = "0xa6Cf523f856f4a0aaB78848e251C1b042E6406d5"
+wbtcMintHolder1 = "0xBF839f4dfF854F7a363A033D57ec872dC8556693"
+wbtcBurnHolder1 = "0xBF839f4dfF854F7a363A033D57ec872dC8556693"
+
+wbtcEthereumErc20 = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
+wbtcEthereumSalt = "network-wbtc-ethereum"
+wbtcEthereumReceiveOnReyaGas = "250000"
+wbtcEthereumReceiveOnReyaWithCallGas = "300000"
+wbtcEthereumCallOnReyaGas = "1000000"
+wbtcEthereumReceiveOnSourceGas = "150000"
+wbtcEthereumReceiveOnSourceWithCallGas = "200000"
+wbtcEthereumWindow = "10800"
+wbtcEthereumSourceToReyaSend = "3"
+wbtcEthereumSourceToReyaReceive = "3.6"
+wbtcEthereumReyaToSourceSend = "0.75"
+wbtcEthereumReyaToSourceReceive = "0.9"
+
+# wstETH, from Ethereum.
+wstethDecimals = "18"
+wstethReyaErc20 = "0x7ae54d5a9e5a975DFC3261d915f8151dCcA76bE0"
+wstethMintHolder1 = "0x454bd326Fb446702C22E1b5097942dA1c9852aAC"
+wstethBurnHolder1 = "0x454bd326Fb446702C22E1b5097942dA1c9852aAC"
+
+wstethEthereumErc20 = "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+wstethEthereumSalt = "network-wsteth-ethereum"
+wstethEthereumReceiveOnReyaGas = "250000"
+wstethEthereumReceiveOnReyaWithCallGas = "300000"
+wstethEthereumCallOnReyaGas = "1000000"
+wstethEthereumReceiveOnSourceGas = "150000"
+wstethEthereumReceiveOnSourceWithCallGas = "200000"
+wstethEthereumWindow = "10800"
+wstethEthereumSourceToReyaSend = "100"
+wstethEthereumSourceToReyaReceive = "120"
+wstethEthereumReyaToSourceSend = "25"
+wstethEthereumReyaToSourceReceive = "30"
+
+# USDe, from Ethereum.
+usdeDecimals = "18"
+usdeReyaErc20 = "0xAAB18B45467eCe5e47F85CA6d3dc4DF2a350fd42"
+usdeMintHolder1 = "0xF5D4ea96d2efbdAB9C63fA85d2c45e8B75dF640c"
+usdeBurnHolder1 = "0xF5D4ea96d2efbdAB9C63fA85d2c45e8B75dF640c"
+
+usdeEthereumErc20 = "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"
+usdeEthereumSalt = "network-usde-ethereum"
+usdeEthereumReceiveOnReyaGas = "250000"
+usdeEthereumReceiveOnReyaWithCallGas = "300000"
+usdeEthereumCallOnReyaGas = "1000000"
+usdeEthereumReceiveOnSourceGas = "150000"
+usdeEthereumReceiveOnSourceWithCallGas = "200000"
+usdeEthereumWindow = "10800"
+usdeEthereumSourceToReyaSend = "200000"
+usdeEthereumSourceToReyaReceive = "240000"
+usdeEthereumReyaToSourceSend = "50000"
+usdeEthereumReyaToSourceReceive = "60000"
+
+# sUSDe, from Ethereum.
+susdeDecimals = "18"
+susdeReyaErc20 = "0x2339D41f410EA761F346a14c184385d15f7266c4"
+susdeMintHolder1 = "0x3379f120917fb67728d6Db6065d9fDBBd1507A7B"
+susdeBurnHolder1 = "0x3379f120917fb67728d6Db6065d9fDBBd1507A7B"
+
+susdeEthereumErc20 = "0x9D39A5DE30e57443BfF2A8307A4256c8797A3497"
+susdeEthereumSalt = "network-susde-ethereum"
+susdeEthereumReceiveOnReyaGas = "250000"
+susdeEthereumReceiveOnReyaWithCallGas = "300000"
+susdeEthereumCallOnReyaGas = "1000000"
+susdeEthereumReceiveOnSourceGas = "150000"
+susdeEthereumReceiveOnSourceWithCallGas = "200000"
+susdeEthereumWindow = "10800"
+susdeEthereumSourceToReyaSend = "400000"
+susdeEthereumSourceToReyaReceive = "480000"
+susdeEthereumReyaToSourceSend = "100000"
+susdeEthereumReyaToSourceReceive = "120000"

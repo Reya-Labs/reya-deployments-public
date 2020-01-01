@@ -1,0 +1,5 @@
+name = "reya-collateral-handover"
+version = "1.0.0"
+preset = "main"
+description = "Reya: the LayerZero lockboxes and OFTs for collateral, handed from the deployer to the multisigs"
+privateSourceCode = true

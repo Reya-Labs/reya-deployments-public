@@ -1,0 +1,27 @@
+{
+  "//": [
+    "The lanes whose contracts are handed from the deployer to the multisigs. The handover goes lane by lane, so",
+    "that one lane can be handed over, given its rights and used before the others.",
+    "packages/tomls/scripts/render-collateral-oft.mjs renders the handover, the acceptance and the rights for the",
+    "lanes named here and for no other. A lane that is not named stays the deployer's, and its OFT is given no",
+    "right. Add a lane to hand it over, then render. A lane is never taken off: its steps have run.",
+    "`stage` says how far a lane is, and goes forward only, one value at a time:",
+    "- `handover`: the deployer hands its two contracts over, and the source chain's multisig accepts the lockbox.",
+    "  The Reya Safe's release holds nothing of it, so the release still builds before the handover is sent.",
+    "- `acceptance`: the Reya Safe's release also accepts its OFT. Set it once the handover is on Reya Network.",
+    "- `rights`: the release also gives its OFT the right to mint and to burn. Set it once the Reya Safe has",
+    "  accepted the OFT and the check has passed with --holders final --rights pending.",
+    "- `complete`: the lane is through. Set it once the check has passed with --holders final --rights granted.",
+    "Up to `rights` the check of the live lanes expects a lane in the stage it is asked for (--holders, --rights).",
+    "From `complete` on it expects the multisigs and the rights whatever it is asked for, and the lane is in no",
+    "handover and in no acceptance of a source chain: nothing is left to send for it."
+  ],
+  "lanes": {
+    "usdeEthereum": { "stage": "complete" },
+    "usdcArbitrum": { "stage": "rights" },
+    "wethEthereum": { "stage": "rights" },
+    "wbtcEthereum": { "stage": "rights" },
+    "wstethEthereum": { "stage": "rights" },
+    "susdeEthereum": { "stage": "rights" }
+  }
+}

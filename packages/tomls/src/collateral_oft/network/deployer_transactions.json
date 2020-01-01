@@ -1,0 +1,86 @@
+{
+  "//": [
+    "Every transaction the deployer of the lanes has sent on each chain, by the stage it was sent for.",
+    "packages/tests/scripts/collateral-oft-history.sh holds the deployer's transaction count on each chain",
+    "against the sum here, and one more or one fewer is a finding. Until a lane's contracts are their",
+    "multisigs', every power over them is this one key's: nothing is done to them without a transaction",
+    "of its, so a count that matches says nothing else was done.",
+    "After every send, add what was sent, with the number of transactions the runner reported",
+    "(packages/tests/scripts/collateral-oft-live.sh). A transaction sent any other way goes here too, with",
+    "what it was for. The chains are named as the runner names them.",
+    "`since` is the block of the deployer's first transaction on the chain, all three on 10 December 2026.",
+    "No contract of the lanes is older, and the same check reads their logs from it. It does not change."
+  ],
+  "chains": {
+    "ethereum": {
+      "since": 26600301,
+      "sends": [
+        {
+          "sent": "2026-12-10",
+          "for": "the lanes: 12 for each of the five lockboxes",
+          "transactions": 60
+        },
+        {
+          "sent": "2026-12-10",
+          "for": "the peers: one for each of the five lockboxes",
+          "transactions": 5
+        },
+        {
+          "sent": "2026-12-13",
+          "for": "the handover of USDe: 13 for its lockbox",
+          "transactions": 13
+        },
+        {
+          "sent": "2026-12-16",
+          "for": "the handover of WETH, WBTC, wstETH and sUSDe: 13 for each of the four lockboxes",
+          "transactions": 52
+        }
+      ]
+    },
+    "arbitrum": {
+      "since": 532064617,
+      "sends": [
+        {
+          "sent": "2026-12-10",
+          "for": "the lanes: 12 for the one lockbox",
+          "transactions": 12
+        },
+        {
+          "sent": "2026-12-10",
+          "for": "the peers: one for the lockbox",
+          "transactions": 1
+        },
+        {
+          "sent": "2026-12-16",
+          "for": "the handover of USDC: 13 for its lockbox",
+          "transactions": 13
+        }
+      ]
+    },
+    "reya_network": {
+      "since": 256335438,
+      "sends": [
+        {
+          "sent": "2026-12-10",
+          "for": "the lanes: 12 for each of the six OFTs",
+          "transactions": 72
+        },
+        {
+          "sent": "2026-12-10",
+          "for": "the peers: one for each of the six OFTs",
+          "transactions": 6
+        },
+        {
+          "sent": "2026-12-13",
+          "for": "the handover of USDe: 13 for its OFT",
+          "transactions": 13
+        },
+        {
+          "sent": "2026-12-16",
+          "for": "the handover of USDC, WETH, WBTC, wstETH and sUSDe: 13 for each of the five OFTs",
+          "transactions": 65
+        }
+      ]
+    }
+  }
+}

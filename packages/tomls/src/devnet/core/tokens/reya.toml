@@ -1,0 +1,54 @@
+# Devnet REYA/rUSD spot market: minimum order 100 REYA, quantity step 1 REYA, price tick 0.000001 rUSD,
+# oracleDeviation 0, no oracle node (the reyaRusdSpot_* settings).
+#
+# No setGlobalCollateralConfig step. Test REYA (settings.reyaProxy, the Cronos token devnet reuses) is a
+# Core global collateral already: the devnet owner set it by hand on 27 November 2026 (block 72962902,
+# transaction 0x387160a7b5dc39bbdce3f59954fcd17bd2c84e57f45d1301c00253f1b6bcc23e, window 1, limit 1).
+# This file leaves that row as it is. createSpotMarket needs it, and
+# collaterals/ReyaSpotMarket.fork.t.sol pins it.
+#
+# The new raw id is captured from the event.
+
+[invoke.reya_rusd_create_spot_market]
+target = ["CoreProxy"]
+abi = "<%= settings.devnetCollateralSpotMarketAbi %>"
+fromCall.func = "owner"
+func = "createSpotMarket"
+args = [
+    "<%= settings.reyaProxy %>",
+    "<%= settings.rusdProxyAddress %>",
+    "REYARUSD",
+]
+var.reyaRusdSpotMarketId.event = "SpotMarketInfoUpdated"
+var.reyaRusdSpotMarketId.arg = 1
+# After every pair already registered: the order of creation is the graph's, not the scheduler's.
+# Consumers must still read the id back.
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.rusd_global_collateral_config",
+    "invoke.rkeyrock_rusd_create_spot_market",
+    "invoke.rflow_rusd_create_spot_market",
+]
+
+[invoke.reya_rusd_configure_spot_market]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setSpotMarketConfiguration"
+args = [
+    "<%= settings.reyaRusdSpotMarketId %>",
+    { oracleDeviation = "<%= parseEther(settings.reyaRusdSpot_oracleDeviationUnscaled) %>", minimumOrderBase = "<%= parseEther(settings.reyaRusdSpot_minimumOrderBaseUnscaled) %>", baseSpacing = "<%= parseEther(settings.reyaRusdSpot_baseSpacingUnscaled) %>", priceSpacing = "<%= parseEther(settings.reyaRusdSpot_priceSpacingUnscaled) %>", oracleNodeId = "<%= settings.reyaRusdSpot_oracleNodeId %>" },
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.reya_rusd_create_spot_market"]
+
+[invoke.reya_rusd_enable_spot_market]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','uint128'],[keccak256(hexlify('spotMarketEnabled')), settings.reyaRusdSpotMarketId])) %>",
+    true,
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.reya_rusd_configure_spot_market",
+]

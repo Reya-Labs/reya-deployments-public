@@ -1,0 +1,180 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# wethArbitrumSepolia: the lockbox on arbitrumSepolia, towards reyaCronos
+#
+# Deployed, wired, given its role holders and its limits. The peer is not set
+# here: that opens the lane, and it is the peers cannonfile's one job.
+###############################################################################
+
+# The implementation and the proxy in front of it, both created with CREATE2. The proxy's constructor
+# initializes the lockbox with the chain's admin, which so holds every power. Whoever sends this keeps none.
+[clone.wethArbitrumSepoliaLockbox]
+source = "<%= settings.collateralOftLockboxPackage %>"
+targetPreset = "weth-arbitrum-sepolia"
+options.token = "<%= settings.wethArbitrumSepoliaErc20 %>"
+options.endpoint = "<%= settings.arbitrumSepoliaEndpoint %>"
+options.admin = "<%= settings.arbitrumSepoliaAdmin %>"
+options.feeDeposit = "<%= settings.arbitrumSepoliaFeeDeposit %>"
+options.salt = "<%= settings.wethArbitrumSepoliaSalt %>"
+depends = [
+    "var.cannonClonePackages",
+    "var.collateral_oft_chains",
+    "var.collateral_oft_lanes",
+]
+
+# The proxy admin is the first contract the proxy creates, so its address follows from the proxy's.
+[var.weth_arbitrum_sepolia_lockbox]
+wethArbitrumSepoliaLockbox = "<%= imports.wethArbitrumSepoliaLockbox.contracts.Proxy.address %>"
+wethArbitrumSepoliaLockboxImplementation = "<%= imports.wethArbitrumSepoliaLockbox.contracts.Implementation.address %>"
+wethArbitrumSepoliaLockboxProxyAdmin = "<%= getCreateAddress({ from: imports.wethArbitrumSepoliaLockbox.contracts.Proxy.address, nonce: BigInt(1) }) %>"
+depends = ["clone.wethArbitrumSepoliaLockbox"]
+
+#####################################
+# Wiring: everything is set on the contract itself, so LayerZero's defaults
+# for the lane are never relied on. Sent by the contract's LayerZero delegate.
+#####################################
+[invoke.weth_arbitrum_sepolia_lockbox_set_send_library]
+target = ["<%= settings.arbitrumSepoliaEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wethArbitrumSepoliaLockbox %>"]
+func = "setSendLibrary"
+args = [
+    "<%= settings.wethArbitrumSepoliaLockbox %>",
+    "<%= settings.reyaCronosEid %>",
+    "<%= settings.arbitrumSepoliaSendLibrary %>",
+]
+depends = ["var.weth_arbitrum_sepolia_lockbox", "var.collateral_oft_abis"]
+
+# No grace period: there is no earlier library whose messages would still need to arrive.
+[invoke.weth_arbitrum_sepolia_lockbox_set_receive_library]
+target = ["<%= settings.arbitrumSepoliaEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wethArbitrumSepoliaLockbox %>"]
+func = "setReceiveLibrary"
+args = [
+    "<%= settings.wethArbitrumSepoliaLockbox %>",
+    "<%= settings.reyaCronosEid %>",
+    "<%= settings.arbitrumSepoliaReceiveLibrary %>",
+    "0",
+]
+depends = ["invoke.weth_arbitrum_sepolia_lockbox_set_send_library"]
+
+# Sending: who delivers (config type 1), and which verifiers must attest after how many blocks on this
+# chain (config type 2).
+[invoke.weth_arbitrum_sepolia_lockbox_set_send_config]
+target = ["<%= settings.arbitrumSepoliaEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wethArbitrumSepoliaLockbox %>"]
+func = "setConfig"
+args = [
+    "<%= settings.wethArbitrumSepoliaLockbox %>",
+    "<%= settings.arbitrumSepoliaSendLibrary %>",
+    [
+        { eid = "<%= settings.reyaCronosEid %>", configType = 1, config = "<%= settings.arbitrumSepoliaExecutorConfig %>" },
+        { eid = "<%= settings.reyaCronosEid %>", configType = 2, config = "<%= settings.arbitrumSepoliaSendUlnConfig %>" },
+    ],
+]
+depends = [
+    "invoke.weth_arbitrum_sepolia_lockbox_set_receive_library",
+    "var.arbitrum_sepolia_layerzero_configs",
+]
+
+# Receiving: the same verifiers, after the blocks they must wait on reyaCronos.
+[invoke.weth_arbitrum_sepolia_lockbox_set_receive_config]
+target = ["<%= settings.arbitrumSepoliaEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wethArbitrumSepoliaLockbox %>"]
+func = "setConfig"
+args = [
+    "<%= settings.wethArbitrumSepoliaLockbox %>",
+    "<%= settings.arbitrumSepoliaReceiveLibrary %>",
+    [
+        { eid = "<%= settings.reyaCronosEid %>", configType = 2, config = "<%= settings.arbitrumSepoliaReceiveUlnConfigFromReyaCronos %>" },
+    ],
+]
+depends = ["invoke.weth_arbitrum_sepolia_lockbox_set_send_config"]
+
+# The gas every send must pay for on Reya: for a plain transfer (message type 1), and for one with a
+# follow-up call (type 2), where the second amount is for the call itself.
+[invoke.weth_arbitrum_sepolia_lockbox_set_enforced_options]
+target = ["wethArbitrumSepoliaLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setEnforcedOptions"
+args = [
+    [
+        { eid = "<%= settings.reyaCronosEid %>", msgType = 1, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128'], [3, 1, 17, 1, settings.wethArbitrumSepoliaReceiveOnReyaGas]) %>" },
+        { eid = "<%= settings.reyaCronosEid %>", msgType = 2, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128', 'uint8', 'uint16', 'uint8', 'uint16', 'uint128'], [3, 1, 17, 1, settings.wethArbitrumSepoliaReceiveOnReyaWithCallGas, 1, 19, 3, 0, settings.wethArbitrumSepoliaCallOnReyaGas]) %>" },
+    ],
+]
+depends = ["invoke.weth_arbitrum_sepolia_lockbox_set_receive_config"]
+
+#####################################
+# Roles: the holders chains.toml names. The roles that skip, clear, burn or
+# nilify a message, and the one that sets fees, are given to nobody.
+#####################################
+[invoke.weth_arbitrum_sepolia_lockbox_grant_rate_limit_manager_1]
+target = ["wethArbitrumSepoliaLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.arbitrumSepoliaRateLimitManager1 %>",
+]
+depends = ["invoke.weth_arbitrum_sepolia_lockbox_set_enforced_options"]
+
+[invoke.weth_arbitrum_sepolia_lockbox_grant_pauser_1]
+target = ["wethArbitrumSepoliaLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.arbitrumSepoliaPauser1 %>",
+]
+depends = ["invoke.weth_arbitrum_sepolia_lockbox_grant_rate_limit_manager_1"]
+
+[invoke.weth_arbitrum_sepolia_lockbox_grant_unpauser_1]
+target = ["wethArbitrumSepoliaLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.arbitrumSepoliaUnpauser1 %>",
+]
+depends = ["invoke.weth_arbitrum_sepolia_lockbox_grant_pauser_1"]
+
+#####################################
+# Limits: per lane, gross, with no exemptions. A new contract lets nothing
+# through until its lane has limits, and every destination without limits of
+# its own stays closed.
+#####################################
+# Brings the lane's usage up to date, so that what was used under earlier limits is counted at their rate.
+# The step's name ends in a fingerprint of the limits below. A change of limits so renames it, and Cannon
+# runs it again before it sets the new ones.
+[invoke.weth_arbitrum_sepolia_lockbox_checkpoint_rate_limits_584eb4eb]
+target = ["wethArbitrumSepoliaLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "checkpointRateLimits"
+args = [["<%= settings.reyaCronosEid %>"]]
+depends = ["invoke.weth_arbitrum_sepolia_lockbox_grant_unpauser_1"]
+
+# What the lockbox lets out is what leaves the source chain, and what it accepts is what comes back from Reya.
+# The lane has its own limits (not the contract-wide default), each direction is counted on its own (no
+# netting), and nobody is let past them.
+[invoke.weth_arbitrum_sepolia_lockbox_set_rate_limits]
+target = ["wethArbitrumSepoliaLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setRateLimitConfigs"
+args = [
+    [
+        { id = "<%= settings.reyaCronosEid %>", config = { overrideDefaultConfig = true, outboundEnabled = true, inboundEnabled = true, netAccountingEnabled = false, addressExemptionEnabled = false, outboundLimit = "<%= parseUnits(settings.wethArbitrumSepoliaSourceToReyaSend, parseInt(settings.wethDecimals)) %>", inboundLimit = "<%= parseUnits(settings.wethArbitrumSepoliaReyaToSourceReceive, parseInt(settings.wethDecimals)) %>", outboundWindow = "<%= settings.wethArbitrumSepoliaWindow %>", inboundWindow = "<%= settings.wethArbitrumSepoliaWindow %>" } },
+    ],
+]
+depends = [
+    "invoke.weth_arbitrum_sepolia_lockbox_checkpoint_rate_limits_584eb4eb",
+]

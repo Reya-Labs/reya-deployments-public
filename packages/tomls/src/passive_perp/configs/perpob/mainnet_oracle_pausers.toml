@@ -1,0 +1,36 @@
+# Fast stop for price pushes (PRO-1168, step 0). Mainnet only.
+#
+# PassivePerp's oracle push does not check the `global` flag, so the pausers cannot stop a bad
+# mark price today. They become deniers on the two flags the push does check: `oraclePublishers`
+# (who signed the price) and `oraclePushers` (who sent it). A denier can only switch a flag off;
+# switching it back on needs the owner.
+
+[invoke.passive_perp_set_pausers_oracle_publishers]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('oraclePublishers')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.passive_perp_set_oracle_publisher_me"]
+
+[invoke.passive_perp_set_pausers_oracle_pushers]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('oraclePushers')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.passive_perp_set_oracle_pusher2"]

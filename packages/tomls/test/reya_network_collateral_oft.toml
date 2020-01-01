@@ -1,0 +1,50 @@
+# Fork only: what the Reya Safe sends for the collateral lanes on Reya Network, without the rest of its release.
+#
+# On mainnet the Safe accepts the OFTs in one omnibus release and gives them their rights on the tokens in the
+# one after it, with a read-back of the lanes in between (src/omnibus/reya_network.toml includes the first of
+# the two files below, and the second from the release with the rights on). This file holds the two parts on
+# their own, so that the handover can be rehearsed to its end
+# (packages/tests/scripts/collateral-oft-rehearsal.sh network, which builds it with the lanes at `acceptance`
+# first and then at `rights`):
+# - reya_network/accept_steps.toml: the Safe accepts the admin role and the proxy admin of each OFT;
+# - reya_network/token_rights.toml: each OFT is put on its token's mint and burn lists, once it is accepted.
+# Both hold the lanes that network/handover_lanes.json has at that stage or past it, and no other. The two
+# settings groups below name all six lanes, and a lane with no step reads nothing from them.
+#
+# The addresses are read from Cannon's record of the lanes package, in the two settings groups the omnibus
+# defines the same way. The static check holds the two files to each other.
+name = "reya-collateral-safe-batch"
+version = "1.0.0"
+preset = "main"
+
+include = [
+    "../src/collateral_oft/abis.toml",
+    "../src/collateral_oft/network/lanes.toml",
+    "../src/collateral_oft/network/stages.toml",
+    "../src/collateral_oft/network/reya_network/accept_steps.toml",
+    "../src/collateral_oft/network/reya_network/token_rights.toml",
+]
+
+[pull.collateralLanes]
+source = "<%= settings.collateralLanesRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+# The OFT of each lane.
+[var.layerzero_collateral_ofts]
+usdcArbitrumOft = "<%= imports.collateralLanes.settings.usdcArbitrumOft %>"
+wethEthereumOft = "<%= imports.collateralLanes.settings.wethEthereumOft %>"
+wbtcEthereumOft = "<%= imports.collateralLanes.settings.wbtcEthereumOft %>"
+wstethEthereumOft = "<%= imports.collateralLanes.settings.wstethEthereumOft %>"
+usdeEthereumOft = "<%= imports.collateralLanes.settings.usdeEthereumOft %>"
+susdeEthereumOft = "<%= imports.collateralLanes.settings.susdeEthereumOft %>"
+depends = ["pull.collateralLanes"]
+
+# The proxy admin of each OFT, which the Safe accepts next to the admin role.
+[var.collateral_oft_accept]
+usdcArbitrumOftProxyAdmin = "<%= imports.collateralLanes.settings.usdcArbitrumOftProxyAdmin %>"
+wethEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.wethEthereumOftProxyAdmin %>"
+wbtcEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.wbtcEthereumOftProxyAdmin %>"
+wstethEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.wstethEthereumOftProxyAdmin %>"
+usdeEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.usdeEthereumOftProxyAdmin %>"
+susdeEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.susdeEthereumOftProxyAdmin %>"
+depends = ["var.layerzero_collateral_ofts"]

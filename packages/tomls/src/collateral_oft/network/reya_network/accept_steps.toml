@@ -1,0 +1,116 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The final admin of reyaNetwork accepts the collateral lanes' contracts
+#
+# Two calls per contract: the admin role, which brings the LayerZero delegate
+# with it, and the proxy admin. Each is sent by whoever the handover named,
+# read from the contract, so a call for anyone else is never built.
+#
+# Every lane that ../handover_lanes.json has at `acceptance` or past it is
+# here, also one that is through: a release keeps the steps of the releases
+# before it. A lane at `handover` is not: its OFT may not be handed over yet.
+#
+# On Reya the omnibus includes this file, and the Safe sends the steps in a
+# release. An OFT is accepted before it is given its rights on its token
+# (token_rights.toml), and the lanes are read back in between: USDe's
+# acceptance is a release of its own. It reads each address from the
+# settings the omnibus defines.
+###############################################################################
+
+[invoke.usdc_arbitrum_oft_accept_admin]
+target = ["<%= settings.usdcArbitrumOft %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "pendingDefaultAdmin"
+func = "acceptDefaultAdminTransfer"
+args = []
+depends = ["var.collateral_oft_accept", "var.collateral_oft_abis"]
+
+[invoke.usdc_arbitrum_oft_accept_proxy_admin]
+target = ["<%= settings.usdcArbitrumOftProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "pendingOwner"
+func = "acceptOwnership"
+args = []
+depends = ["invoke.usdc_arbitrum_oft_accept_admin"]
+
+[invoke.weth_ethereum_oft_accept_admin]
+target = ["<%= settings.wethEthereumOft %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "pendingDefaultAdmin"
+func = "acceptDefaultAdminTransfer"
+args = []
+depends = ["var.collateral_oft_accept", "var.collateral_oft_abis"]
+
+[invoke.weth_ethereum_oft_accept_proxy_admin]
+target = ["<%= settings.wethEthereumOftProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "pendingOwner"
+func = "acceptOwnership"
+args = []
+depends = ["invoke.weth_ethereum_oft_accept_admin"]
+
+[invoke.wbtc_ethereum_oft_accept_admin]
+target = ["<%= settings.wbtcEthereumOft %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "pendingDefaultAdmin"
+func = "acceptDefaultAdminTransfer"
+args = []
+depends = ["var.collateral_oft_accept", "var.collateral_oft_abis"]
+
+[invoke.wbtc_ethereum_oft_accept_proxy_admin]
+target = ["<%= settings.wbtcEthereumOftProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "pendingOwner"
+func = "acceptOwnership"
+args = []
+depends = ["invoke.wbtc_ethereum_oft_accept_admin"]
+
+[invoke.wsteth_ethereum_oft_accept_admin]
+target = ["<%= settings.wstethEthereumOft %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "pendingDefaultAdmin"
+func = "acceptDefaultAdminTransfer"
+args = []
+depends = ["var.collateral_oft_accept", "var.collateral_oft_abis"]
+
+[invoke.wsteth_ethereum_oft_accept_proxy_admin]
+target = ["<%= settings.wstethEthereumOftProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "pendingOwner"
+func = "acceptOwnership"
+args = []
+depends = ["invoke.wsteth_ethereum_oft_accept_admin"]
+
+[invoke.usde_ethereum_oft_accept_admin]
+target = ["<%= settings.usdeEthereumOft %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "pendingDefaultAdmin"
+func = "acceptDefaultAdminTransfer"
+args = []
+depends = ["var.collateral_oft_accept", "var.collateral_oft_abis"]
+
+[invoke.usde_ethereum_oft_accept_proxy_admin]
+target = ["<%= settings.usdeEthereumOftProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "pendingOwner"
+func = "acceptOwnership"
+args = []
+depends = ["invoke.usde_ethereum_oft_accept_admin"]
+
+[invoke.susde_ethereum_oft_accept_admin]
+target = ["<%= settings.susdeEthereumOft %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "pendingDefaultAdmin"
+func = "acceptDefaultAdminTransfer"
+args = []
+depends = ["var.collateral_oft_accept", "var.collateral_oft_abis"]
+
+[invoke.susde_ethereum_oft_accept_proxy_admin]
+target = ["<%= settings.susdeEthereumOftProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "pendingOwner"
+func = "acceptOwnership"
+args = []
+depends = ["invoke.susde_ethereum_oft_accept_admin"]

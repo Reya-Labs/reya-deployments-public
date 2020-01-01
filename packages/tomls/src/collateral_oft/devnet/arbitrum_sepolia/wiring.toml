@@ -1,0 +1,14 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+# What arbitrumSepolia's libraries store for one of our contracts, written the way they take it.
+# - The executor config: the largest message and who delivers.
+# - The verifier config for sending: after this chain's confirmations.
+# - The verifier config for receiving, one per chain a lane comes from: after that chain's confirmations.
+# Each is (confirmations, required count, optional count, optional threshold, required, optional). A count
+# of 255 is LayerZero's value for "none". A zero would mean "use LayerZero's default list".
+[var.arbitrum_sepolia_layerzero_configs]
+arbitrumSepoliaExecutorConfig = "<%= defaultAbiCoder.encode(['uint32', 'address'], [settings.arbitrumSepoliaExecutorMaxMessageSize, settings.arbitrumSepoliaExecutor]) %>"
+arbitrumSepoliaSendUlnConfig = "<%= '0x0000000000000000000000000000000000000000000000000000000000000020' + defaultAbiCoder.encode(['uint64', 'uint8', 'uint8', 'uint8', 'address[]', 'address[]'], [settings.arbitrumSepoliaConfirmations, 1, 255, settings.arbitrumSepoliaOptionalDvnThreshold, [settings.arbitrumSepoliaRequiredDvn1], []]).slice(2) %>"
+arbitrumSepoliaReceiveUlnConfigFromReyaCronos = "<%= '0x0000000000000000000000000000000000000000000000000000000000000020' + defaultAbiCoder.encode(['uint64', 'uint8', 'uint8', 'uint8', 'address[]', 'address[]'], [settings.reyaCronosConfirmations, 1, 255, settings.arbitrumSepoliaOptionalDvnThreshold, [settings.arbitrumSepoliaRequiredDvn1], []]).slice(2) %>"
+depends = ["var.collateral_oft_chains"]

@@ -1,0 +1,25 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The acceptance of the collateral lanes' contracts on arbitrum (chain 42161),
+# by arbitrumFinalAdmin
+#
+# A multisig sends these, so a build with the deployer's key stops here and
+# its record is what the multisig's transaction is staged from.
+###############################################################################
+include = [
+    "../commons_accept.toml",
+    "../../abis.toml",
+    "../stages.toml",
+    "accept_steps.toml",
+]
+
+[pull.lanes]
+source = "<%= settings.collateralLanesRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+[var.collateral_oft_accept]
+usdcArbitrumLockbox = "<%= imports.lanes.settings.usdcArbitrumLockbox %>"
+usdcArbitrumLockboxProxyAdmin = "<%= imports.lanes.settings.usdcArbitrumLockboxProxyAdmin %>"
+depends = ["pull.lanes"]

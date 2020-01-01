@@ -1,0 +1,262 @@
+# Rotation of 18 December 2026: production's four API executor wallets. Mainnet only.
+#
+# The wallets of production's API executor pods reya-executor-0 to 3 are retired, and each pod gets a new
+# one. Each of the four was on the same four allowlists, read from mainnet at block 257601854,
+# and on no other list, denier list or admin list of any contract. All sixteen memberships go:
+#
+# - OrdersGateway `custom_leverage`: the one right the pods use. It gates setAccountMarketCustomRisk,
+#   through which the API relays the custom risk values that accounts sign.
+# - OracleAdapters `subSecondExecutors`: from the time the executors pushed Stork prices with each trade.
+#   They no longer do, so it is not given to the new wallets.
+# - PassivePerp `configureSpread` and `configureDepth`: AMM setters that left the router at the native
+#   upgrade, so the memberships were already inert. PRO-1136's deferred inventory
+#   (../../../perpob/deferred/mainnet_amm_permission_cleanup.toml) names the same eight removals; a removal of
+#   an address that is not on a list does nothing, so that inventory stays as it is.
+#
+# The new wallets, one per pod (d18122026_api_executors in ../../../omnibus/reya_network.toml), go on
+# `custom_leverage` and on nothing else: no other call the pods relay is gated on who sends it. Never
+# allowAll (../../../orders_gateway/configs/mainnet_custom_leverage.toml says why).
+#
+# Each removal is ordered after the step that granted it where that step is still in the graph, so a build
+# from scratch ends in the same state. The old wallets keep their settings (co_execution_bot3 to 6 and
+# custom_leverage_relayer1 to 4): the executed steps are keyed on those values.
+
+# -----------------------------------------------
+# OrdersGateway `custom_leverage`: the old wallets leave
+# -----------------------------------------------
+
+# Old wallet of production reya-executor-0, 0xbf59e78614F97fDbA523238AefDbe64E2efb28C3
+[invoke.orders_gateway_d18122026_remove_custom_leverage_relayer_1]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.custom_leverage_relayer1 %>",
+]
+depends = ["invoke.orders_gateway_enable_custom_leverage_relayer_1"]
+
+# Old wallet of production reya-executor-1, 0x496c1408B34353Cd14067DF45a643b9F6Ea1aaa4
+[invoke.orders_gateway_d18122026_remove_custom_leverage_relayer_2]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.custom_leverage_relayer2 %>",
+]
+depends = ["invoke.orders_gateway_enable_custom_leverage_relayer_2"]
+
+# Old wallet of production reya-executor-2, 0xA50Aa11999f86f29badEc3fcD3aBa8AbBe153Ba2
+[invoke.orders_gateway_d18122026_remove_custom_leverage_relayer_3]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.custom_leverage_relayer3 %>",
+]
+depends = ["invoke.orders_gateway_enable_custom_leverage_relayer_3"]
+
+# Old wallet of production reya-executor-3, 0x10eE819bc1E25cd2Eb3CE023724209f6f56Ef103
+[invoke.orders_gateway_d18122026_remove_custom_leverage_relayer_4]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.custom_leverage_relayer4 %>",
+]
+depends = ["invoke.orders_gateway_enable_custom_leverage_relayer_4"]
+
+# -----------------------------------------------
+# OrdersGateway `custom_leverage`: the new wallets join
+# -----------------------------------------------
+
+# New wallet of production reya-executor-0, 0x36C3512C9e33Cbf38f935942e8083B3190B51300
+[invoke.orders_gateway_d18122026_enable_custom_leverage_api_executor_0]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.d18122026_api_executor_0 %>",
+]
+depends = ["invoke.upgrade_orders_gateway_proxy"]
+
+# New wallet of production reya-executor-1, 0xcbD8bdA8a5c8eE9b5DC5b14761A65A35C889B218
+[invoke.orders_gateway_d18122026_enable_custom_leverage_api_executor_1]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.d18122026_api_executor_1 %>",
+]
+depends = ["invoke.upgrade_orders_gateway_proxy"]
+
+# New wallet of production reya-executor-2, 0x7e0A861ad6161D11F196B8e738ecE297cd45c000
+[invoke.orders_gateway_d18122026_enable_custom_leverage_api_executor_2]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.d18122026_api_executor_2 %>",
+]
+depends = ["invoke.upgrade_orders_gateway_proxy"]
+
+# New wallet of production reya-executor-3, 0xFbBE6Fb9Cd004837537d4C7Fe2B13F39ce613C08
+[invoke.orders_gateway_d18122026_enable_custom_leverage_api_executor_3]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.d18122026_api_executor_3 %>",
+]
+depends = ["invoke.upgrade_orders_gateway_proxy"]
+
+# -----------------------------------------------
+# OracleAdapters `subSecondExecutors`: the old wallets leave
+# -----------------------------------------------
+
+# Old wallet of production reya-executor-0, 0xbf59e78614F97fDbA523238AefDbe64E2efb28C3
+[invoke.oracle_adapters_d18122026_remove_sub_second_co_execution_bot6]
+target = ["OracleAdaptersProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('subSecondExecutors')) %>",
+    "<%= settings.co_execution_bot6 %>",
+]
+depends = ["invoke.oracle_adapters_set_co_execution_bot6"]
+
+# Old wallet of production reya-executor-1, 0x496c1408B34353Cd14067DF45a643b9F6Ea1aaa4
+[invoke.oracle_adapters_d18122026_remove_sub_second_co_execution_bot5]
+target = ["OracleAdaptersProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('subSecondExecutors')) %>",
+    "<%= settings.co_execution_bot5 %>",
+]
+depends = ["invoke.oracle_adapters_set_co_execution_bot5"]
+
+# Old wallet of production reya-executor-2, 0xA50Aa11999f86f29badEc3fcD3aBa8AbBe153Ba2
+[invoke.oracle_adapters_d18122026_remove_sub_second_co_execution_bot4]
+target = ["OracleAdaptersProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('subSecondExecutors')) %>",
+    "<%= settings.co_execution_bot4 %>",
+]
+depends = ["invoke.oracle_adapters_set_co_execution_bot4"]
+
+# Old wallet of production reya-executor-3, 0x10eE819bc1E25cd2Eb3CE023724209f6f56Ef103
+[invoke.oracle_adapters_d18122026_remove_sub_second_co_execution_bot3]
+target = ["OracleAdaptersProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('subSecondExecutors')) %>",
+    "<%= settings.co_execution_bot3 %>",
+]
+depends = ["invoke.oracle_adapters_set_co_execution_bot3"]
+
+# -----------------------------------------------
+# PassivePerp `configureSpread`: the old wallets leave (inert since the native upgrade)
+# -----------------------------------------------
+
+# Old wallet of production reya-executor-0, 0xbf59e78614F97fDbA523238AefDbe64E2efb28C3
+[invoke.passive_perp_d18122026_remove_spread_config_co_execution_bot6]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('configureSpread')) %>",
+    "<%= settings.co_execution_bot6 %>",
+]
+depends = ["invoke.upgrade_passive_perp_proxy"]
+
+# Old wallet of production reya-executor-1, 0x496c1408B34353Cd14067DF45a643b9F6Ea1aaa4
+[invoke.passive_perp_d18122026_remove_spread_config_co_execution_bot5]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('configureSpread')) %>",
+    "<%= settings.co_execution_bot5 %>",
+]
+depends = ["invoke.upgrade_passive_perp_proxy"]
+
+# Old wallet of production reya-executor-2, 0xA50Aa11999f86f29badEc3fcD3aBa8AbBe153Ba2
+[invoke.passive_perp_d18122026_remove_spread_config_co_execution_bot4]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('configureSpread')) %>",
+    "<%= settings.co_execution_bot4 %>",
+]
+depends = ["invoke.upgrade_passive_perp_proxy"]
+
+# Old wallet of production reya-executor-3, 0x10eE819bc1E25cd2Eb3CE023724209f6f56Ef103
+[invoke.passive_perp_d18122026_remove_spread_config_co_execution_bot3]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('configureSpread')) %>",
+    "<%= settings.co_execution_bot3 %>",
+]
+depends = ["invoke.upgrade_passive_perp_proxy"]
+
+# -----------------------------------------------
+# PassivePerp `configureDepth`: the old wallets leave (inert since the native upgrade)
+# -----------------------------------------------
+
+# Old wallet of production reya-executor-0, 0xbf59e78614F97fDbA523238AefDbe64E2efb28C3
+[invoke.passive_perp_d18122026_remove_depth_config_co_execution_bot6]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('configureDepth')) %>",
+    "<%= settings.co_execution_bot6 %>",
+]
+depends = ["invoke.upgrade_passive_perp_proxy"]
+
+# Old wallet of production reya-executor-1, 0x496c1408B34353Cd14067DF45a643b9F6Ea1aaa4
+[invoke.passive_perp_d18122026_remove_depth_config_co_execution_bot5]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('configureDepth')) %>",
+    "<%= settings.co_execution_bot5 %>",
+]
+depends = ["invoke.upgrade_passive_perp_proxy"]
+
+# Old wallet of production reya-executor-2, 0xA50Aa11999f86f29badEc3fcD3aBa8AbBe153Ba2
+[invoke.passive_perp_d18122026_remove_depth_config_co_execution_bot4]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('configureDepth')) %>",
+    "<%= settings.co_execution_bot4 %>",
+]
+depends = ["invoke.upgrade_passive_perp_proxy"]
+
+# Old wallet of production reya-executor-3, 0x10eE819bc1E25cd2Eb3CE023724209f6f56Ef103
+[invoke.passive_perp_d18122026_remove_depth_config_co_execution_bot3]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('configureDepth')) %>",
+    "<%= settings.co_execution_bot3 %>",
+]
+depends = ["invoke.upgrade_passive_perp_proxy"]
