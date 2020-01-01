@@ -1,0 +1,178 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# usdcArbitrum: the lockbox on arbitrum, towards reyaNetwork
+#
+# Deployed, wired, given its role holders and its limits. The peer is not set
+# here: that opens the lane, and it is the peers cannonfile's one job.
+###############################################################################
+
+# The implementation and the proxy in front of it, both created with CREATE2. The proxy's constructor
+# initializes the lockbox with the chain's admin, which so holds every power. Whoever sends this keeps none.
+[clone.usdcArbitrumLockbox]
+source = "<%= settings.collateralOftLockboxPackage %>"
+targetPreset = "usdc-arbitrum"
+options.token = "<%= settings.usdcArbitrumErc20 %>"
+options.endpoint = "<%= settings.arbitrumEndpoint %>"
+options.admin = "<%= settings.arbitrumAdmin %>"
+options.feeDeposit = "<%= settings.arbitrumFeeDeposit %>"
+options.salt = "<%= settings.usdcArbitrumSalt %>"
+depends = [
+    "var.cannonClonePackages",
+    "var.collateral_oft_chains",
+    "var.collateral_oft_lanes",
+]
+
+# The proxy admin is the first contract the proxy creates, so its address follows from the proxy's.
+[var.usdc_arbitrum_lockbox]
+usdcArbitrumLockbox = "<%= imports.usdcArbitrumLockbox.contracts.Proxy.address %>"
+usdcArbitrumLockboxImplementation = "<%= imports.usdcArbitrumLockbox.contracts.Implementation.address %>"
+usdcArbitrumLockboxProxyAdmin = "<%= getCreateAddress({ from: imports.usdcArbitrumLockbox.contracts.Proxy.address, nonce: BigInt(1) }) %>"
+depends = ["clone.usdcArbitrumLockbox"]
+
+#####################################
+# Wiring: everything is set on the contract itself, so LayerZero's defaults
+# for the lane are never relied on. Sent by the contract's LayerZero delegate.
+#####################################
+[invoke.usdc_arbitrum_lockbox_set_send_library]
+target = ["<%= settings.arbitrumEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.usdcArbitrumLockbox %>"]
+func = "setSendLibrary"
+args = [
+    "<%= settings.usdcArbitrumLockbox %>",
+    "<%= settings.reyaNetworkEid %>",
+    "<%= settings.arbitrumSendLibrary %>",
+]
+depends = ["var.usdc_arbitrum_lockbox", "var.collateral_oft_abis"]
+
+# No grace period: there is no earlier library whose messages would still need to arrive.
+[invoke.usdc_arbitrum_lockbox_set_receive_library]
+target = ["<%= settings.arbitrumEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.usdcArbitrumLockbox %>"]
+func = "setReceiveLibrary"
+args = [
+    "<%= settings.usdcArbitrumLockbox %>",
+    "<%= settings.reyaNetworkEid %>",
+    "<%= settings.arbitrumReceiveLibrary %>",
+    "0",
+]
+depends = ["invoke.usdc_arbitrum_lockbox_set_send_library"]
+
+# Sending: who delivers (config type 1), and which verifiers must attest after how many blocks on this
+# chain (config type 2).
+[invoke.usdc_arbitrum_lockbox_set_send_config]
+target = ["<%= settings.arbitrumEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.usdcArbitrumLockbox %>"]
+func = "setConfig"
+args = [
+    "<%= settings.usdcArbitrumLockbox %>",
+    "<%= settings.arbitrumSendLibrary %>",
+    [
+        { eid = "<%= settings.reyaNetworkEid %>", configType = 1, config = "<%= settings.arbitrumExecutorConfig %>" },
+        { eid = "<%= settings.reyaNetworkEid %>", configType = 2, config = "<%= settings.arbitrumSendUlnConfig %>" },
+    ],
+]
+depends = [
+    "invoke.usdc_arbitrum_lockbox_set_receive_library",
+    "var.arbitrum_layerzero_configs",
+]
+
+# Receiving: the same verifiers, after the blocks they must wait on reyaNetwork.
+[invoke.usdc_arbitrum_lockbox_set_receive_config]
+target = ["<%= settings.arbitrumEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.usdcArbitrumLockbox %>"]
+func = "setConfig"
+args = [
+    "<%= settings.usdcArbitrumLockbox %>",
+    "<%= settings.arbitrumReceiveLibrary %>",
+    [
+        { eid = "<%= settings.reyaNetworkEid %>", configType = 2, config = "<%= settings.arbitrumReceiveUlnConfigFromReyaNetwork %>" },
+    ],
+]
+depends = ["invoke.usdc_arbitrum_lockbox_set_send_config"]
+
+# The gas every send must pay for on Reya: for a plain transfer (message type 1), and for one with a
+# follow-up call (type 2), where the second amount is for the call itself.
+[invoke.usdc_arbitrum_lockbox_set_enforced_options]
+target = ["usdcArbitrumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setEnforcedOptions"
+args = [
+    [
+        { eid = "<%= settings.reyaNetworkEid %>", msgType = 1, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128'], [3, 1, 17, 1, settings.usdcArbitrumReceiveOnReyaGas]) %>" },
+        { eid = "<%= settings.reyaNetworkEid %>", msgType = 2, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128', 'uint8', 'uint16', 'uint8', 'uint16', 'uint128'], [3, 1, 17, 1, settings.usdcArbitrumReceiveOnReyaWithCallGas, 1, 19, 3, 0, settings.usdcArbitrumCallOnReyaGas]) %>" },
+    ],
+]
+depends = ["invoke.usdc_arbitrum_lockbox_set_receive_config"]
+
+#####################################
+# Roles: the holders chains.toml names. The roles that skip, clear, burn or
+# nilify a message, and the one that sets fees, are given to nobody.
+#####################################
+[invoke.usdc_arbitrum_lockbox_grant_rate_limit_manager_1]
+target = ["usdcArbitrumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.arbitrumRateLimitManager1 %>",
+]
+depends = ["invoke.usdc_arbitrum_lockbox_set_enforced_options"]
+
+[invoke.usdc_arbitrum_lockbox_grant_pauser_1]
+target = ["usdcArbitrumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.arbitrumPauser1 %>",
+]
+depends = ["invoke.usdc_arbitrum_lockbox_grant_rate_limit_manager_1"]
+
+[invoke.usdc_arbitrum_lockbox_grant_unpauser_1]
+target = ["usdcArbitrumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.arbitrumUnpauser1 %>",
+]
+depends = ["invoke.usdc_arbitrum_lockbox_grant_pauser_1"]
+
+#####################################
+# Limits: per lane, gross, with no exemptions. A new contract lets nothing
+# through until its lane has limits, and every destination without limits of
+# its own stays closed.
+#####################################
+# Brings the lane's usage up to date, so that what was used under earlier limits is counted at their rate.
+# The step's name ends in a fingerprint of the limits below. A change of limits so renames it, and Cannon
+# runs it again before it sets the new ones.
+[invoke.usdc_arbitrum_lockbox_checkpoint_rate_limits_b6b681c5]
+target = ["usdcArbitrumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "checkpointRateLimits"
+args = [["<%= settings.reyaNetworkEid %>"]]
+depends = ["invoke.usdc_arbitrum_lockbox_grant_unpauser_1"]
+
+# What the lockbox lets out is what leaves the source chain, and what it accepts is what comes back from Reya.
+# The lane has its own limits (not the contract-wide default), each direction is counted on its own (no
+# netting), and nobody is let past them.
+[invoke.usdc_arbitrum_lockbox_set_rate_limits]
+target = ["usdcArbitrumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setRateLimitConfigs"
+args = [
+    [
+        { id = "<%= settings.reyaNetworkEid %>", config = { overrideDefaultConfig = true, outboundEnabled = true, inboundEnabled = true, netAccountingEnabled = false, addressExemptionEnabled = false, outboundLimit = "<%= parseUnits(settings.usdcArbitrumSourceToReyaSend, parseInt(settings.usdcDecimals)) %>", inboundLimit = "<%= parseUnits(settings.usdcArbitrumReyaToSourceReceive, parseInt(settings.usdcDecimals)) %>", outboundWindow = "<%= settings.usdcArbitrumWindow %>", inboundWindow = "<%= settings.usdcArbitrumWindow %>" } },
+    ],
+]
+depends = ["invoke.usdc_arbitrum_lockbox_checkpoint_rate_limits_b6b681c5"]

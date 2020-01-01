@@ -1,0 +1,23 @@
+{
+  "//": [
+    "Rendered by packages/tomls/scripts/render-collateral-oft.mjs, and read by it: do not edit.",
+    "Per lane end, the fingerprint of every set of limits it has had, in order. The step that brings a",
+    "lane's usage up to date before its limits change is named after the latest entry and, from the second",
+    "on, its number, so no change of limits ever reuses a name Cannon has marked as run. Rendering after a",
+    "change of limits adds an entry. Once an environment is deployed, a line here is never changed or",
+    "removed: that would hand a later change a name that has run. Before its first deployment the file can",
+    "be deleted and rendered again, which starts every list over."
+  ],
+  "usdcArbitrumLockbox": ["b6b681c5"],
+  "usdcArbitrumOft": ["b1595014"],
+  "wethEthereumLockbox": ["79fd6cc1"],
+  "wethEthereumOft": ["57583698"],
+  "wbtcEthereumLockbox": ["e6adc50b"],
+  "wbtcEthereumOft": ["a90f2b61"],
+  "wstethEthereumLockbox": ["5663d54d"],
+  "wstethEthereumOft": ["24e343c3"],
+  "usdeEthereumLockbox": ["ef3a9e35"],
+  "usdeEthereumOft": ["ce9c868a"],
+  "susdeEthereumLockbox": ["d3b382f7"],
+  "susdeEthereumOft": ["5c378a37"]
+}

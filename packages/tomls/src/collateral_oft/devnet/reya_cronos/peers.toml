@@ -1,0 +1,162 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The peers of the collateral lanes' contracts on reyaCronos (chain 89346162)
+#
+# A peer is the one contract on another chain whose messages a contract
+# accepts. Setting it is what opens a lane, so it comes last and is a
+# cannonfile of its own.
+#
+# Both addresses come from Cannon's record of the lanes package, this chain's
+# and the other chain's. Cannon refuses to read a record of a build that did
+# not complete, so a peer is never set before both ends are deployed, wired
+# and limited.
+#
+# On Reya it also waits for the omnibus release that lets the OFTs mint and
+# burn: a transfer that arrives at an OFT that cannot mint fails on delivery,
+# after the lockbox has taken the tokens.
+###############################################################################
+include = [
+    "../commons_peers.toml",
+    "../../abis.toml",
+    "../chains.toml",
+    "../stages.toml",
+]
+
+[pull.lanes]
+source = "<%= settings.collateralLanesRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+[pull.arbitrumSepoliaLanes]
+source = "<%= settings.collateralLanesRecord %>"
+chainId = 421614
+depends = ["var.collateral_oft_stages"]
+
+[pull.optimismSepoliaLanes]
+source = "<%= settings.collateralLanesRecord %>"
+chainId = 11155420
+depends = ["var.collateral_oft_stages"]
+
+[pull.tokenRights]
+source = "<%= settings.collateralRightsRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+[invoke.usdc_arbitrum_sepolia_oft_set_peer]
+target = ["<%= imports.lanes.settings.usdcArbitrumSepoliaOft %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= hexZeroPad(imports.arbitrumSepoliaLanes.settings.usdcArbitrumSepoliaLockbox, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.arbitrumSepoliaLanes",
+    "pull.tokenRights",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usdc_optimism_sepolia_oft_set_peer]
+target = ["<%= imports.lanes.settings.usdcOptimismSepoliaOft %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.optimismSepoliaEid %>",
+    "<%= hexZeroPad(imports.optimismSepoliaLanes.settings.usdcOptimismSepoliaLockbox, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.optimismSepoliaLanes",
+    "pull.tokenRights",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_arbitrum_sepolia_oft_set_peer]
+target = ["<%= imports.lanes.settings.wethArbitrumSepoliaOft %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= hexZeroPad(imports.arbitrumSepoliaLanes.settings.wethArbitrumSepoliaLockbox, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.arbitrumSepoliaLanes",
+    "pull.tokenRights",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_arbitrum_sepolia_oft_set_peer]
+target = ["<%= imports.lanes.settings.wbtcArbitrumSepoliaOft %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= hexZeroPad(imports.arbitrumSepoliaLanes.settings.wbtcArbitrumSepoliaLockbox, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.arbitrumSepoliaLanes",
+    "pull.tokenRights",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_arbitrum_sepolia_oft_set_peer]
+target = ["<%= imports.lanes.settings.wstethArbitrumSepoliaOft %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= hexZeroPad(imports.arbitrumSepoliaLanes.settings.wstethArbitrumSepoliaLockbox, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.arbitrumSepoliaLanes",
+    "pull.tokenRights",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_arbitrum_sepolia_oft_set_peer]
+target = ["<%= imports.lanes.settings.usdeArbitrumSepoliaOft %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= hexZeroPad(imports.arbitrumSepoliaLanes.settings.usdeArbitrumSepoliaLockbox, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.arbitrumSepoliaLanes",
+    "pull.tokenRights",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_arbitrum_sepolia_oft_set_peer]
+target = ["<%= imports.lanes.settings.susdeArbitrumSepoliaOft %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= hexZeroPad(imports.arbitrumSepoliaLanes.settings.susdeArbitrumSepoliaLockbox, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.arbitrumSepoliaLanes",
+    "pull.tokenRights",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]

@@ -1,0 +1,25 @@
+{
+  "//": [
+    "Rendered by packages/tomls/scripts/render-collateral-oft.mjs, and read by it: do not edit.",
+    "Per lane end, the fingerprint of every set of limits it has had, in order. The step that brings a",
+    "lane's usage up to date before its limits change is named after the latest entry and, from the second",
+    "on, its number, so no change of limits ever reuses a name Cannon has marked as run. Rendering after a",
+    "change of limits adds an entry. Once an environment is deployed, a line here is never changed or",
+    "removed: that would hand a later change a name that has run. Before its first deployment the file can",
+    "be deleted and rendered again, which starts every list over."
+  ],
+  "usdcArbitrumSepoliaLockbox": ["8d708a53"],
+  "usdcArbitrumSepoliaOft": ["8d708a53"],
+  "usdcOptimismSepoliaLockbox": ["8d708a53"],
+  "usdcOptimismSepoliaOft": ["8d708a53"],
+  "wethArbitrumSepoliaLockbox": ["584eb4eb"],
+  "wethArbitrumSepoliaOft": ["584eb4eb"],
+  "wbtcArbitrumSepoliaLockbox": ["5503234c"],
+  "wbtcArbitrumSepoliaOft": ["5503234c"],
+  "wstethArbitrumSepoliaLockbox": ["4051ae34"],
+  "wstethArbitrumSepoliaOft": ["4051ae34"],
+  "usdeArbitrumSepoliaLockbox": ["6187b073"],
+  "usdeArbitrumSepoliaOft": ["6187b073"],
+  "susdeArbitrumSepoliaLockbox": ["6187b073"],
+  "susdeArbitrumSepoliaOft": ["6187b073"]
+}

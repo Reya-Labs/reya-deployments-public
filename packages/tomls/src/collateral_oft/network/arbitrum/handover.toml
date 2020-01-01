@@ -1,0 +1,150 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The handover of the collateral lanes' contracts on arbitrum (chain 42161),
+# from the account that deployed them to arbitrumFinalAdmin
+#
+# Sent by the deployer, which is still each contract's admin: it gives the
+# three operating roles to their final holders and takes its own back, moves
+# the fee deposit, and names the final admin for the admin role and for the
+# proxy admin. Both of those move in two steps, so nothing changes hands
+# until the final admin accepts (accept_steps.toml). The LayerZero delegate
+# follows the admin role by itself.
+#
+# It comes after the peers, and after our own check and LayerZero's review of
+# the lanes as they will run.
+###############################################################################
+include = [
+    "../commons_handover.toml",
+    "../../abis.toml",
+    "../chains.toml",
+    "../stages.toml",
+]
+
+[pull.lanes]
+source = "<%= settings.collateralLanesRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+#####################################
+# usdcArbitrumLockbox
+#####################################
+[invoke.usdc_arbitrum_lockbox_grant_final_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.usdcArbitrumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.arbitrumFinalRateLimitManager1 %>",
+]
+depends = ["pull.lanes", "var.collateral_oft_abis", "var.collateral_oft_chains"]
+
+[invoke.usdc_arbitrum_lockbox_grant_final_pauser_1]
+target = ["<%= imports.lanes.settings.usdcArbitrumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.arbitrumFinalPauser1 %>",
+]
+depends = [
+    "invoke.usdc_arbitrum_lockbox_grant_final_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usdc_arbitrum_lockbox_grant_final_unpauser_1]
+target = ["<%= imports.lanes.settings.usdcArbitrumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.arbitrumFinalUnpauser1 %>",
+]
+depends = [
+    "invoke.usdc_arbitrum_lockbox_grant_final_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The holders of the setup give their roles back. No account may be both one of them and a final holder.
+[invoke.usdc_arbitrum_lockbox_revoke_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.usdcArbitrumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.arbitrumRateLimitManager1 %>",
+]
+depends = [
+    "invoke.usdc_arbitrum_lockbox_grant_final_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usdc_arbitrum_lockbox_revoke_pauser_1]
+target = ["<%= imports.lanes.settings.usdcArbitrumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.arbitrumPauser1 %>",
+]
+depends = [
+    "invoke.usdc_arbitrum_lockbox_revoke_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usdc_arbitrum_lockbox_revoke_unpauser_1]
+target = ["<%= imports.lanes.settings.usdcArbitrumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.arbitrumUnpauser1 %>",
+]
+depends = [
+    "invoke.usdc_arbitrum_lockbox_revoke_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usdc_arbitrum_lockbox_set_fee_deposit]
+target = ["<%= imports.lanes.settings.usdcArbitrumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setFeeDeposit"
+args = ["<%= settings.arbitrumFinalFeeDeposit %>"]
+depends = [
+    "invoke.usdc_arbitrum_lockbox_revoke_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The first of two steps. The deployer stays the admin until the final admin accepts.
+[invoke.usdc_arbitrum_lockbox_begin_admin_transfer]
+target = ["<%= imports.lanes.settings.usdcArbitrumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "beginDefaultAdminTransfer"
+args = ["<%= settings.arbitrumFinalAdmin %>"]
+depends = [
+    "invoke.usdc_arbitrum_lockbox_set_fee_deposit",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usdc_arbitrum_lockbox_transfer_proxy_admin]
+target = ["<%= imports.lanes.settings.usdcArbitrumLockboxProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "owner"
+func = "transferOwnership"
+args = ["<%= settings.arbitrumFinalAdmin %>"]
+depends = ["invoke.usdc_arbitrum_lockbox_begin_admin_transfer"]

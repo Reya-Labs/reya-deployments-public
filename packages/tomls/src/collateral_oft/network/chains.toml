@@ -1,0 +1,124 @@
+###############################################################################
+# Mainnet chains of the collateral lanes: Reya Network, Ethereum and Arbitrum
+#
+# Nothing here has been deployed. The values are of three kinds, and
+# packages/tests/scripts/collateral-oft-static.test.mjs lists which is which.
+#
+# Decided, and where each value comes from:
+# - The routes: USDC from Arbitrum, the other five tokens from Ethereum.
+# - `Eid`, `Endpoint`, `SendLibrary`, `ReceiveLibrary`, `Executor` and
+#   `ExecutorMaxMessageSize`: LayerZero's defaults for each lane, read from the
+#   three endpoints and their libraries on 27 Nov 2026. For Reya Network and
+#   Ethereum they are also the ones the REYA token runs on.
+# - `FinalAdmin` of Reya Network: the Reya Safe, which owns the six tokens.
+# - `FinalAdmin` of Ethereum: the Reya Safe on Ethereum. It is a 3 of 5 with
+#   the same five owners as the Reya Safe (read from both chains on
+#   27 Nov 2026).
+# - `FinalAdmin` of Arbitrum: the Reya Safe on Arbitrum, at the address of the
+#   one on Ethereum. It was created there on 29 Nov 2026 from the Ethereum
+#   Safe's own setup: the same five owners, a threshold of 3, no module and no
+#   guard (read from both chains that day). The two are separate Safes, so a
+#   change of owners has to be made on each chain.
+# - LayerZero's Console version: 1.2.102, decided on 30 Nov 2026. It is the
+#   version of the package pinned in ../packages.toml, and the one devnet runs.
+#
+# Defaults, written so that the lanes can be built and rehearsed. Each is to be
+# confirmed or changed before anything is deployed. The static check keeps the
+# list, and refuses to have a mainnet lane listed as open while it is not empty:
+# - `Confirmations`: LayerZero's own defaults for these lanes, 15 from
+#   Ethereum, 20 from Arbitrum and 20 from Reya (read on 27 Nov 2026).
+# - The verifiers: LayerZero Labs and Horizen, both required, the pair the REYA
+#   token runs on. LayerZero's own default cannot be used. On all three chains
+#   the default verifier of these lanes is a placeholder that signs nothing, so
+#   a lane left on it would never deliver.
+# - `Admin`: the deployer. It deploys and configures every contract, so each
+#   one is initialized with it as admin, and it holds the three roles while it
+#   configures. It is part of every proxy's address, and so is `FeeDeposit`:
+#   another deployer or another fee deposit moves all twelve proxies.
+# - `FeeDeposit`: the deployer during the setup, then the chain's multisig
+#   (`FinalFeeDeposit`) from the handover.
+# - The holders of each role after the handover (`FinalRateLimitManager1`,
+#   `FinalPauser1`, `FinalUnpauser1`): the chain's multisig.
+#
+# A value that is not decided yet is written as the word UNDECIDED. The word is
+# not an address, so a build that needs the value fails at its first step. None
+# is written that way today, and nothing else is undecided.
+#
+# After a change here, render the step files again:
+#   node packages/tomls/scripts/render-collateral-oft.mjs network --write
+###############################################################################
+[var.collateral_oft_chains]
+# The chain the OFTs are on.
+reyaChain = "reyaNetwork"
+
+reyaNetworkChainId = "1729"
+reyaNetworkEid = "30313"
+reyaNetworkEndpoint = "0x6F475642a6e85809B1c36Fa62763669b1b48DD5B"
+reyaNetworkSendLibrary = "0xC39161c743D0307EB9BCc9FEF03eeb9Dc4802de7"
+reyaNetworkReceiveLibrary = "0xe1844c5D63a9543023008D332Bd3d2e6f1FE1043"
+reyaNetworkExecutor = "0xcCE466a522984415bC91338c232d98869193D46e"
+reyaNetworkExecutorMaxMessageSize = "10000"
+reyaNetworkConfirmations = "20"
+# LayerZero Labs
+reyaNetworkRequiredDvn1 = "0x6788f52439ACA6BFF597d3eeC2DC9a44B8FEE842"
+# Horizen
+reyaNetworkRequiredDvn2 = "0x6c5f923B63Fdd52fb9C45dAeFA8695fA6b55a935"
+reyaNetworkOptionalDvnThreshold = "0"
+reyaNetworkAdmin = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+reyaNetworkFeeDeposit = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+reyaNetworkRateLimitManager1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+reyaNetworkPauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+reyaNetworkUnpauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+reyaNetworkFinalAdmin = "0x1Fe50318e5E3165742eDC9c4a15d997bDB935Eb9"
+reyaNetworkFinalFeeDeposit = "0x1Fe50318e5E3165742eDC9c4a15d997bDB935Eb9"
+reyaNetworkFinalRateLimitManager1 = "0x1Fe50318e5E3165742eDC9c4a15d997bDB935Eb9"
+reyaNetworkFinalPauser1 = "0x1Fe50318e5E3165742eDC9c4a15d997bDB935Eb9"
+reyaNetworkFinalUnpauser1 = "0x1Fe50318e5E3165742eDC9c4a15d997bDB935Eb9"
+
+ethereumChainId = "1"
+ethereumEid = "30101"
+ethereumEndpoint = "0x1a44076050125825900e736c501f859c50fE728c"
+ethereumSendLibrary = "0xbB2Ea70C9E858123480642Cf96acbcCE1372dCe1"
+ethereumReceiveLibrary = "0xc02Ab410f0734EFa3F14628780e6e695156024C2"
+ethereumExecutor = "0x173272739Bd7Aa6e4e214714048a9fE699453059"
+ethereumExecutorMaxMessageSize = "10000"
+ethereumConfirmations = "15"
+# Horizen
+ethereumRequiredDvn1 = "0x380275805876Ff19055EA900CDb2B46a94ecF20D"
+# LayerZero Labs
+ethereumRequiredDvn2 = "0x589dEDbD617e0CBcB916A9223F4d1300c294236b"
+ethereumOptionalDvnThreshold = "0"
+ethereumAdmin = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+ethereumFeeDeposit = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+ethereumRateLimitManager1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+ethereumPauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+ethereumUnpauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+ethereumFinalAdmin = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"
+ethereumFinalFeeDeposit = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"
+ethereumFinalRateLimitManager1 = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"
+ethereumFinalPauser1 = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"
+ethereumFinalUnpauser1 = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"
+
+arbitrumChainId = "42161"
+arbitrumEid = "30110"
+arbitrumEndpoint = "0x1a44076050125825900e736c501f859c50fE728c"
+arbitrumSendLibrary = "0x975bcD720be66659e3EB3C0e4F1866a3020E493A"
+arbitrumReceiveLibrary = "0x7B9E184e07a6EE1aC23eAe0fe8D6Be2f663f05e6"
+arbitrumExecutor = "0x31CAe3B7fB82d847621859fb1585353c5720660D"
+arbitrumExecutorMaxMessageSize = "10000"
+arbitrumConfirmations = "20"
+# Horizen
+arbitrumRequiredDvn1 = "0x19670Df5E16bEa2ba9b9e68b48C054C5bAEa06B8"
+# LayerZero Labs
+arbitrumRequiredDvn2 = "0x2f55C492897526677C5B68fb199ea31E2c126416"
+arbitrumOptionalDvnThreshold = "0"
+arbitrumAdmin = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+arbitrumFeeDeposit = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+arbitrumRateLimitManager1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+arbitrumPauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+arbitrumUnpauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+arbitrumFinalAdmin = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"
+arbitrumFinalFeeDeposit = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"
+arbitrumFinalRateLimitManager1 = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"
+arbitrumFinalPauser1 = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"
+arbitrumFinalUnpauser1 = "0x0F575355D19F5056415e382CEEEcffE0Fe8433a9"

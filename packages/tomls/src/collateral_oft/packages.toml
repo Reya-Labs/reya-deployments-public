@@ -1,0 +1,16 @@
+###############################################################################
+# LayerZero contracts for Reya collateral, as Cannon packages
+#
+# Built and published from packages/collateral-oft/cannonfiles. Both hold
+# LayerZero's stock Console 1.2.102 build and no code of ours:
+#   @lockbox  OFTLockUnlock, for a source chain, behind TransparentUpgradeableProxy2Step
+#   @oft      OFTBurnMint, for Reya, behind the same proxy
+#
+# Pinned by content in ../omnibus/collateral_oft.lock.json. Prime that lock
+# before a build, as for every other clone source (CANNON.md, "Clone-source
+# pinning"): the contracts are created with CREATE2, so other bytes under the
+# same name would be other addresses.
+###############################################################################
+[var.cannonClonePackages]
+collateralOftLockboxPackage = "reya-collateral-oft:1.0.0@lockbox"
+collateralOftOftPackage = "reya-collateral-oft:1.0.0@oft"

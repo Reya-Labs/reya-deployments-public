@@ -1,0 +1,26 @@
+###############################################################################
+# The packages a later stage reads an earlier one from (mainnet)
+#
+# The order on mainnet, which is not devnet's:
+#   1. the lanes package on each of the three chains (lanes.toml), sent by the
+#      deployer;
+#   2. the peers package on each chain (peers.toml), sent by the deployer too,
+#      so that our own check and LayerZero's review cover the lanes as they
+#      will run;
+#   3. the handover package on each chain (handover.toml): the deployer gives
+#      the roles to their final holders and names the chain's multisig as the
+#      next admin, and the multisig accepts;
+#   4. the omnibus release on Reya Network, in one Safe transaction: the Reya
+#      Safe accepts the six OFTs, puts each on its token's mint and burn lists
+#      and configures the Periphery.
+#
+# So on mainnet a peer is set before its OFT can mint. Nothing can arrive in
+# between that mints a real token: a deposit sent straight to a lockbox is
+# locked there and waits on Reya until the OFT can mint. That is why this file
+# names no `collateralRightsRecord` for Reya's peers to wait for.
+###############################################################################
+# Neither setting is named `...Package`: in this repository a setting of that name is a clone source, which
+# the lock must pin and the prime step copies. These two are records a later stage pulls.
+[var.collateral_oft_stages]
+# Must be the name and version of commons_lanes.toml.
+collateralLanesRecord = "reya-collateral-lanes:1.0.0@main"

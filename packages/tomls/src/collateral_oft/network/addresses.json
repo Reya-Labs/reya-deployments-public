@@ -1,0 +1,83 @@
+{
+  "//": [
+    "The address of every contract of the lanes, on its chain. Nothing reads this file to deploy or to configure:",
+    "the cannonfiles take every address from what Cannon deployed. It is here to be reviewed, and",
+    "packages/tests/scripts/collateral-oft-static.test.mjs fails when it is not what the pinned build",
+    "(src/omnibus/collateral_oft.lock.json) and the settings (chains.toml, lanes.toml) give with CREATE2.",
+    "A change of a token, an endpoint, an admin, a fee deposit or a salt moves the addresses of that lane."
+  ],
+  "contracts": {
+    "usdcArbitrumLockbox": {
+      "chain": "arbitrum",
+      "proxy": "0x81842E74d023D4585f2DFE877A771Fc4Af9487EE",
+      "implementation": "0x0980BDC4e5CCC8f191e2062D7816a962dD09F1BE",
+      "proxyAdmin": "0x89eE8DBF016bF5c727ba4094d7E5e3650097e824"
+    },
+    "usdcArbitrumOft": {
+      "chain": "reya_network",
+      "proxy": "0xb45b856F91841cE4BF8ce1803EC2F399b9a43b24",
+      "implementation": "0x46F84ec0F1f4c65c9647Bb66B16694766436E2bA",
+      "proxyAdmin": "0xB3a9059e592DB34dafeA3124aFf332D6eB3Ff73a"
+    },
+    "wethEthereumLockbox": {
+      "chain": "ethereum",
+      "proxy": "0x3BDa76A24cAC45AcC48bb3720817d82C099bDE13",
+      "implementation": "0x14b6F869531C974b5527071fd8fDEC75b280853b",
+      "proxyAdmin": "0x1eE87571c53Ea547C92Fc24A26410F45FBCD31B0"
+    },
+    "wethEthereumOft": {
+      "chain": "reya_network",
+      "proxy": "0x0aaf35C336645D6a51ff76E29d018984a0Ef7DCa",
+      "implementation": "0x69A2A209983B6B885c374fd82E4E9c824Ad3427B",
+      "proxyAdmin": "0x95ba7feD6c8F0a0F778C45591B283273CF81Bcf1"
+    },
+    "wbtcEthereumLockbox": {
+      "chain": "ethereum",
+      "proxy": "0x9e762A6D8838dbE99Be6E3F2D1b805cDe081CC70",
+      "implementation": "0x34314Dd3F212Df02338940013faF1686429100BE",
+      "proxyAdmin": "0x7b8C60df55963790Bb2A09E07A15BC3439F46a13"
+    },
+    "wbtcEthereumOft": {
+      "chain": "reya_network",
+      "proxy": "0x643617e7627913234164654F0cf7303cA30C9C1B",
+      "implementation": "0xe605B485933Ffd59e160af5DB21879b3e2B92164",
+      "proxyAdmin": "0x5B09c0ED68259901B327098b44B9c670B13f16ac"
+    },
+    "wstethEthereumLockbox": {
+      "chain": "ethereum",
+      "proxy": "0xDBD95C431A7341ABbF2308b33c0AC0d76AeAcE1D",
+      "implementation": "0xCfFaE8301aC178d520A94E56AEaDb8eaB4b90E87",
+      "proxyAdmin": "0x04e37fe6eE7e42c001A61ccEd1BC002b0D184616"
+    },
+    "wstethEthereumOft": {
+      "chain": "reya_network",
+      "proxy": "0x2fa0670bb6C3e6ce8c3f025014B8bb51F9a35Ce7",
+      "implementation": "0x71B52365B21a12FD1AF6c1a23A181320cc568326",
+      "proxyAdmin": "0x7D28e02D88eFe93f233038932734a44E77325737"
+    },
+    "usdeEthereumLockbox": {
+      "chain": "ethereum",
+      "proxy": "0x02b8b69fB5A2bE7cD7aAb0DB81f19E20a9d5eD35",
+      "implementation": "0x46E5A29497Ed70bb5f6cee8fA5969a93E59396fa",
+      "proxyAdmin": "0x1bBf2C76EBAE3444000646e171CAF99B67b5EEAa"
+    },
+    "usdeEthereumOft": {
+      "chain": "reya_network",
+      "proxy": "0x4C72A868421Bf62B9156E8c984323bEAd13Ec4aE",
+      "implementation": "0x047C6ccddB0d65B4005ED7Ba4accb35c641394ab",
+      "proxyAdmin": "0x1c812e2Affc8d21B604FA4C9e507E096acf5a9aA"
+    },
+    "susdeEthereumLockbox": {
+      "chain": "ethereum",
+      "proxy": "0xE59845313Fa460356762bdAF953D35B6f3290Ff4",
+      "implementation": "0x8C4Cd00F1fe731569A40DD549514A961d610dcAc",
+      "proxyAdmin": "0x75c2913a21e005Acb0aB0959c8d1d2eeA0f398ba"
+    },
+    "susdeEthereumOft": {
+      "chain": "reya_network",
+      "proxy": "0x1c8b0Be6773150278F72E80A8b6e0c68A4168Cf2",
+      "implementation": "0x84bF6CA18ff794d971c6E5D02Da3797de3899ca9",
+      "proxyAdmin": "0x935e8dd37A1E6C108Bd340CA7286F5aafDAfC639"
+    }
+  }
+}

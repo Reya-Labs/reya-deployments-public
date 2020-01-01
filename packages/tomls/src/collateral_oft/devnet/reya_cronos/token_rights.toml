@@ -1,0 +1,222 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The right to mint and to burn each collateral token, for its OFTs
+#
+# Included by the omnibus, since the token's owner sends these. Both rights
+# are full trust in the OFT: an account on a token's burn list can burn from
+# any balance. So the lists must hold exactly what lanes.toml names plus the
+# token's OFTs, and neither right is ever open to everyone. The read-back
+# checks both.
+###############################################################################
+
+[invoke.usdc_arbitrum_sepolia_oft_allow_mint]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.usdcArbitrumSepoliaOft %>",
+]
+depends = [
+    "var.layerzero_collateral_ofts",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usdc_arbitrum_sepolia_oft_allow_burn]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.usdcArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.usdc_arbitrum_sepolia_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usdc_optimism_sepolia_oft_allow_mint]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.usdcOptimismSepoliaOft %>",
+]
+depends = [
+    "var.layerzero_collateral_ofts",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usdc_optimism_sepolia_oft_allow_burn]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.usdcOptimismSepoliaOft %>",
+]
+depends = [
+    "invoke.usdc_optimism_sepolia_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.weth_arbitrum_sepolia_oft_allow_mint]
+target = ["<%= settings.wethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.wethArbitrumSepoliaOft %>",
+]
+depends = [
+    "var.layerzero_collateral_ofts",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.weth_arbitrum_sepolia_oft_allow_burn]
+target = ["<%= settings.wethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.wethArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.weth_arbitrum_sepolia_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wbtc_arbitrum_sepolia_oft_allow_mint]
+target = ["<%= settings.wbtcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.wbtcArbitrumSepoliaOft %>",
+]
+depends = [
+    "var.layerzero_collateral_ofts",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wbtc_arbitrum_sepolia_oft_allow_burn]
+target = ["<%= settings.wbtcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.wbtcArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.wbtc_arbitrum_sepolia_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wsteth_arbitrum_sepolia_oft_allow_mint]
+target = ["<%= settings.wstethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.wstethArbitrumSepoliaOft %>",
+]
+depends = [
+    "var.layerzero_collateral_ofts",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wsteth_arbitrum_sepolia_oft_allow_burn]
+target = ["<%= settings.wstethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.wstethArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.wsteth_arbitrum_sepolia_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usde_arbitrum_sepolia_oft_allow_mint]
+target = ["<%= settings.usdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.usdeArbitrumSepoliaOft %>",
+]
+depends = [
+    "var.layerzero_collateral_ofts",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usde_arbitrum_sepolia_oft_allow_burn]
+target = ["<%= settings.usdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.usdeArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.usde_arbitrum_sepolia_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.susde_arbitrum_sepolia_oft_allow_mint]
+target = ["<%= settings.susdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.susdeArbitrumSepoliaOft %>",
+]
+depends = [
+    "var.layerzero_collateral_ofts",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.susde_arbitrum_sepolia_oft_allow_burn]
+target = ["<%= settings.susdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.susdeArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.susde_arbitrum_sepolia_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
