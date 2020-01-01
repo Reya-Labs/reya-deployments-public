@@ -1,0 +1,449 @@
+###############################################################################
+# Periphery LayerZero Collateral Config (Devnet)
+#
+# Opens the LayerZero flows of the Periphery router for the collateral OFTs
+# deployed on this chain (reya-tokens, collateral-oft; addresses in
+# [var.layerzero_collateral_ofts] of the devnet omnibus). Each OFT is a separate
+# contract that mints the existing token when funds arrive and burns it when
+# they leave. There is one per collateral and source chain, so USDC has two.
+#
+# Four owner calls per OFT:
+#   1. allow the OFT (authorizedOFT). An allowlisted OFT is fully trusted.
+#   2. set the route: (token, endpoint id of the other chain) -> OFT. From
+#      router 1.1.5 the same row opens both directions: a deposit that arrives
+#      through the OFT is credited only when the OFT is the route for its token
+#      and the chain the message came from, and a withdrawal leaves through it.
+#      For USDC it opens a stake on arrival too.
+#   3. set the maximum LayerZero native fee the Periphery pays for one
+#      withdrawal of that token to that destination (router 1.1.5). A withdrawal
+#      is refused while no maximum is set.
+#   4. set the static withdraw fee for that token and destination. A withdrawal
+#      reverts until this row exists, and it is what clients read to offer the
+#      route.
+#
+# Calls 1, 2 and 4 ran in devnet 1.1.21, under router 1.1.4, which had no
+# maximum. Call 3 is devnet 1.1.22 and depends on the upgrade to 1.1.5 alone,
+# so the executed steps keep their definitions. For a new lane, set the fee
+# last.
+#
+# The route shares the Socket connector table. Socket rows are keyed by chain id
+# (421614, 11155111) and these by LayerZero endpoint id (40231, 40232), so the
+# two never meet. rUSD is unwrapped on the way out and leaves as USDC, so the
+# USDC rows serve rUSD withdrawals and passive pool withdrawals as well.
+#
+# Allow only an OFT whose token() was read back and is the collateral it is
+# listed under here.
+###############################################################################
+
+#####################################
+# USDC <-> Arbitrum Sepolia
+#####################################
+[invoke.periphery_allow_usdc_arbitrum_sepolia_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.usdcArbitrumSepoliaOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_usdc_arbitrum_sepolia_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= settings.usdcProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= settings.usdcArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_allow_usdc_arbitrum_sepolia_oft",
+]
+
+[invoke.periphery_set_usdc_arbitrum_sepolia_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= settings.usdcProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= parseEther(settings.usdcArbitrumSepoliaMaxLzNativeFeeEth) %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_usdc_arbitrum_sepolia_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= settings.usdcProxyAddress %>",
+    "<%= '0x' + parseInt(settings.arbitrumSepoliaEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.usdcArbitrumSepoliaLzWithdrawFeeUnscaled, parseInt(settings.usdcTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_set_usdc_arbitrum_sepolia_oft_route",
+]
+
+#####################################
+# USDC <-> OP Sepolia
+#####################################
+[invoke.periphery_allow_usdc_optimism_sepolia_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.usdcOptimismSepoliaOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_usdc_optimism_sepolia_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= settings.usdcProxyAddress %>",
+    "<%= settings.optimismSepoliaEid %>",
+    "<%= settings.usdcOptimismSepoliaOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_allow_usdc_optimism_sepolia_oft",
+]
+
+[invoke.periphery_set_usdc_optimism_sepolia_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= settings.usdcProxyAddress %>",
+    "<%= settings.optimismSepoliaEid %>",
+    "<%= parseEther(settings.usdcOptimismSepoliaMaxLzNativeFeeEth) %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_usdc_optimism_sepolia_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= settings.usdcProxyAddress %>",
+    "<%= '0x' + parseInt(settings.optimismSepoliaEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.usdcOptimismSepoliaLzWithdrawFeeUnscaled, parseInt(settings.usdcTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_set_usdc_optimism_sepolia_oft_route",
+]
+
+#####################################
+# WETH <-> Arbitrum Sepolia
+#####################################
+[invoke.periphery_allow_weth_arbitrum_sepolia_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.wethArbitrumSepoliaOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_weth_arbitrum_sepolia_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= settings.wethProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= settings.wethArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_allow_weth_arbitrum_sepolia_oft",
+]
+
+[invoke.periphery_set_weth_arbitrum_sepolia_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= settings.wethProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= parseEther(settings.wethArbitrumSepoliaMaxLzNativeFeeEth) %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_weth_arbitrum_sepolia_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= settings.wethProxyAddress %>",
+    "<%= '0x' + parseInt(settings.arbitrumSepoliaEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.wethArbitrumSepoliaLzWithdrawFeeUnscaled, parseInt(settings.wethTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_set_weth_arbitrum_sepolia_oft_route",
+]
+
+#####################################
+# WBTC <-> Arbitrum Sepolia
+#####################################
+[invoke.periphery_allow_wbtc_arbitrum_sepolia_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.wbtcArbitrumSepoliaOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_wbtc_arbitrum_sepolia_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= settings.wbtcProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= settings.wbtcArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_allow_wbtc_arbitrum_sepolia_oft",
+]
+
+[invoke.periphery_set_wbtc_arbitrum_sepolia_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= settings.wbtcProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= parseEther(settings.wbtcArbitrumSepoliaMaxLzNativeFeeEth) %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_wbtc_arbitrum_sepolia_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= settings.wbtcProxyAddress %>",
+    "<%= '0x' + parseInt(settings.arbitrumSepoliaEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.wbtcArbitrumSepoliaLzWithdrawFeeUnscaled, parseInt(settings.wbtcTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_set_wbtc_arbitrum_sepolia_oft_route",
+]
+
+#####################################
+# wstETH <-> Arbitrum Sepolia
+#####################################
+[invoke.periphery_allow_wsteth_arbitrum_sepolia_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.wstethArbitrumSepoliaOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_wsteth_arbitrum_sepolia_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= settings.wstethProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= settings.wstethArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_allow_wsteth_arbitrum_sepolia_oft",
+]
+
+[invoke.periphery_set_wsteth_arbitrum_sepolia_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= settings.wstethProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= parseEther(settings.wstethArbitrumSepoliaMaxLzNativeFeeEth) %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_wsteth_arbitrum_sepolia_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= settings.wstethProxyAddress %>",
+    "<%= '0x' + parseInt(settings.arbitrumSepoliaEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.wstethArbitrumSepoliaLzWithdrawFeeUnscaled, parseInt(settings.wstethTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_set_wsteth_arbitrum_sepolia_oft_route",
+]
+
+#####################################
+# USDe <-> Arbitrum Sepolia
+#####################################
+[invoke.periphery_allow_usde_arbitrum_sepolia_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.usdeArbitrumSepoliaOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_usde_arbitrum_sepolia_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= settings.usdeProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= settings.usdeArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_allow_usde_arbitrum_sepolia_oft",
+]
+
+[invoke.periphery_set_usde_arbitrum_sepolia_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= settings.usdeProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= parseEther(settings.usdeArbitrumSepoliaMaxLzNativeFeeEth) %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_usde_arbitrum_sepolia_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= settings.usdeProxyAddress %>",
+    "<%= '0x' + parseInt(settings.arbitrumSepoliaEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.usdeArbitrumSepoliaLzWithdrawFeeUnscaled, parseInt(settings.usdeTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_set_usde_arbitrum_sepolia_oft_route",
+]
+
+#####################################
+# sUSDe <-> Arbitrum Sepolia
+#####################################
+[invoke.periphery_allow_susde_arbitrum_sepolia_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.susdeArbitrumSepoliaOft %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_susde_arbitrum_sepolia_oft_route]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenChainConnector"
+args = [
+    "<%= settings.susdeProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= settings.susdeArbitrumSepoliaOft %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_allow_susde_arbitrum_sepolia_oft",
+]
+
+[invoke.periphery_set_susde_arbitrum_sepolia_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= settings.susdeProxyAddress %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= parseEther(settings.susdeArbitrumSepoliaMaxLzNativeFeeEth) %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_susde_arbitrum_sepolia_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= settings.susdeProxyAddress %>",
+    "<%= '0x' + parseInt(settings.arbitrumSepoliaEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.susdeArbitrumSepoliaLzWithdrawFeeUnscaled, parseInt(settings.susdeTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_set_susde_arbitrum_sepolia_oft_route",
+]
+
+#####################################
+# REYA <-> Ethereum Sepolia
+#
+# REYA is not a collateral with an OFT beside it: the token is its own OFT. The
+# Periphery finds no route for it and hands a withdrawal to the token itself, so
+# it has no route row. Three owner calls: allow it, set its maximum native fee,
+# and set its withdraw fee last.
+#
+# The devnet owner made these three calls by hand on 30 November 2026. Devnet
+# 1.1.26 records them, so that the chain can be rebuilt from this repository.
+# The release makes them again with the same values, which changes nothing but
+# the two event counters.
+#####################################
+[invoke.periphery_allow_reya_oft]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.reyaProxy %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_reya_ethereum_sepolia_max_lz_native_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setMaxLzNativeFee"
+args = [
+    "<%= settings.reyaProxy %>",
+    "<%= settings.ethereumSepoliaEid %>",
+    "<%= parseEther(settings.reyaEthereumSepoliaMaxLzNativeFeeEth) %>",
+]
+depends = ["invoke.upgrade_periphery_proxy"]
+
+[invoke.periphery_set_reya_ethereum_sepolia_lz_withdraw_fee]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "setTokenStaticWithdrawFee"
+args = [
+    "<%= settings.reyaProxy %>",
+    "<%= '0x' + parseInt(settings.ethereumSepoliaEid).toString(16).padStart(40, '0') %>",
+    "<%= parseUnits(settings.reyaEthereumSepoliaLzWithdrawFeeUnscaled, parseInt(settings.reyaTokenDecimals)) %>",
+]
+depends = [
+    "invoke.upgrade_periphery_proxy",
+    "invoke.periphery_allow_reya_oft",
+    "invoke.periphery_set_reya_ethereum_sepolia_max_lz_native_fee",
+]

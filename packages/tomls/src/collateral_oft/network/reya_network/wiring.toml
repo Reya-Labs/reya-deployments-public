@@ -1,0 +1,15 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+# What reyaNetwork's libraries store for one of our contracts, written the way they take it.
+# - The executor config: the largest message and who delivers.
+# - The verifier config for sending: after this chain's confirmations.
+# - The verifier config for receiving, one per chain a lane comes from: after that chain's confirmations.
+# Each is (confirmations, required count, optional count, optional threshold, required, optional). A count
+# of 255 is LayerZero's value for "none". A zero would mean "use LayerZero's default list".
+[var.reya_network_layerzero_configs]
+reyaNetworkExecutorConfig = "<%= defaultAbiCoder.encode(['uint32', 'address'], [settings.reyaNetworkExecutorMaxMessageSize, settings.reyaNetworkExecutor]) %>"
+reyaNetworkSendUlnConfig = "<%= '0x0000000000000000000000000000000000000000000000000000000000000020' + defaultAbiCoder.encode(['uint64', 'uint8', 'uint8', 'uint8', 'address[]', 'address[]'], [settings.reyaNetworkConfirmations, 2, 2, settings.reyaNetworkOptionalDvnThreshold, [settings.reyaNetworkRequiredDvn1, settings.reyaNetworkRequiredDvn2], [settings.reyaNetworkOptionalDvn1, settings.reyaNetworkOptionalDvn2]]).slice(2) %>"
+reyaNetworkReceiveUlnConfigFromArbitrum = "<%= '0x0000000000000000000000000000000000000000000000000000000000000020' + defaultAbiCoder.encode(['uint64', 'uint8', 'uint8', 'uint8', 'address[]', 'address[]'], [settings.arbitrumConfirmations, 2, 2, settings.reyaNetworkOptionalDvnThreshold, [settings.reyaNetworkRequiredDvn1, settings.reyaNetworkRequiredDvn2], [settings.reyaNetworkOptionalDvn1, settings.reyaNetworkOptionalDvn2]]).slice(2) %>"
+reyaNetworkReceiveUlnConfigFromEthereum = "<%= '0x0000000000000000000000000000000000000000000000000000000000000020' + defaultAbiCoder.encode(['uint64', 'uint8', 'uint8', 'uint8', 'address[]', 'address[]'], [settings.ethereumConfirmations, 2, 2, settings.reyaNetworkOptionalDvnThreshold, [settings.reyaNetworkRequiredDvn1, settings.reyaNetworkRequiredDvn2], [settings.reyaNetworkOptionalDvn1, settings.reyaNetworkOptionalDvn2]]).slice(2) %>"
+depends = ["var.collateral_oft_chains"]

@@ -1,0 +1,5 @@
+name = "reya-collateral-peers"
+version = "1.0.0"
+preset = "main"
+description = "Reya: the peers of the LayerZero lockboxes and OFTs for collateral"
+privateSourceCode = true

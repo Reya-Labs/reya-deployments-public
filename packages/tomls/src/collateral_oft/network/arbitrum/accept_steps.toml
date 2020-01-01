@@ -1,0 +1,29 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The final admin of arbitrum accepts the collateral lanes' contracts
+#
+# Two calls per contract: the admin role, which brings the LayerZero delegate
+# with it, and the proxy admin. Each is sent by whoever the handover named,
+# read from the contract, so a call for anyone else is never built.
+#
+# accept.toml beside this file builds it, and defines each address from
+# Cannon's record of the lanes package.
+###############################################################################
+
+[invoke.usdc_arbitrum_lockbox_accept_admin]
+target = ["<%= settings.usdcArbitrumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "pendingDefaultAdmin"
+func = "acceptDefaultAdminTransfer"
+args = []
+depends = ["var.collateral_oft_accept", "var.collateral_oft_abis"]
+
+[invoke.usdc_arbitrum_lockbox_accept_proxy_admin]
+target = ["<%= settings.usdcArbitrumLockboxProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "pendingOwner"
+func = "acceptOwnership"
+args = []
+depends = ["invoke.usdc_arbitrum_lockbox_accept_admin"]

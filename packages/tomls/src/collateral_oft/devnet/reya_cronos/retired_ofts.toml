@@ -1,0 +1,320 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The OFTs these lanes ran on before: off the Periphery and off the tokens
+#
+# Included by the omnibus, in the release that brings in the new OFTs. For each
+# lane that names a `RetiredOft` in lanes.toml, three owner calls:
+#   1. the Periphery stops trusting it (authorizedOFT). An OFT on that list is
+#      trusted in full, so the list holds the OFTs in use and no other. This
+#      waits for the lane's route to point at the new OFT.
+#   2. it loses the right to mint its token,
+#   3. and the right to burn it. Both wait for the new OFT to hold its own.
+#
+# After them the old OFT can neither create nor destroy the token, and nothing
+# it delivers is credited. Its lockbox on the source chain is not touched:
+# what that still holds stays there, and a deposit sent to it from then on
+# is locked on the source chain and can never be minted on Reya.
+###############################################################################
+
+[invoke.usdc_arbitrum_sepolia_retired_oft_disallow_on_periphery]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.usdcArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.periphery_set_usdc_arbitrum_sepolia_oft_route",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usdc_arbitrum_sepolia_retired_oft_revoke_mint]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.usdcArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.usdc_arbitrum_sepolia_oft_allow_burn",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usdc_arbitrum_sepolia_retired_oft_revoke_burn]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.usdcArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.usdc_arbitrum_sepolia_retired_oft_revoke_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usdc_optimism_sepolia_retired_oft_disallow_on_periphery]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.usdcOptimismSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.periphery_set_usdc_optimism_sepolia_oft_route",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usdc_optimism_sepolia_retired_oft_revoke_mint]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.usdcOptimismSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.usdc_optimism_sepolia_oft_allow_burn",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usdc_optimism_sepolia_retired_oft_revoke_burn]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.usdcOptimismSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.usdc_optimism_sepolia_retired_oft_revoke_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.weth_arbitrum_sepolia_retired_oft_disallow_on_periphery]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.wethArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.periphery_set_weth_arbitrum_sepolia_oft_route",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.weth_arbitrum_sepolia_retired_oft_revoke_mint]
+target = ["<%= settings.wethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.wethArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.weth_arbitrum_sepolia_oft_allow_burn",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.weth_arbitrum_sepolia_retired_oft_revoke_burn]
+target = ["<%= settings.wethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.wethArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.weth_arbitrum_sepolia_retired_oft_revoke_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wbtc_arbitrum_sepolia_retired_oft_disallow_on_periphery]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.wbtcArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.periphery_set_wbtc_arbitrum_sepolia_oft_route",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wbtc_arbitrum_sepolia_retired_oft_revoke_mint]
+target = ["<%= settings.wbtcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.wbtcArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.wbtc_arbitrum_sepolia_oft_allow_burn",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wbtc_arbitrum_sepolia_retired_oft_revoke_burn]
+target = ["<%= settings.wbtcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.wbtcArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.wbtc_arbitrum_sepolia_retired_oft_revoke_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wsteth_arbitrum_sepolia_retired_oft_disallow_on_periphery]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.wstethArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.periphery_set_wsteth_arbitrum_sepolia_oft_route",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wsteth_arbitrum_sepolia_retired_oft_revoke_mint]
+target = ["<%= settings.wstethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.wstethArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.wsteth_arbitrum_sepolia_oft_allow_burn",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wsteth_arbitrum_sepolia_retired_oft_revoke_burn]
+target = ["<%= settings.wstethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.wstethArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.wsteth_arbitrum_sepolia_retired_oft_revoke_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usde_arbitrum_sepolia_retired_oft_disallow_on_periphery]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.usdeArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.periphery_set_usde_arbitrum_sepolia_oft_route",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usde_arbitrum_sepolia_retired_oft_revoke_mint]
+target = ["<%= settings.usdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.usdeArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.usde_arbitrum_sepolia_oft_allow_burn",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usde_arbitrum_sepolia_retired_oft_revoke_burn]
+target = ["<%= settings.usdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.usdeArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.usde_arbitrum_sepolia_retired_oft_revoke_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.susde_arbitrum_sepolia_retired_oft_disallow_on_periphery]
+target = ["PeripheryProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('authorizedOFT')) %>",
+    "<%= settings.susdeArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.periphery_set_susde_arbitrum_sepolia_oft_route",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.susde_arbitrum_sepolia_retired_oft_revoke_mint]
+target = ["<%= settings.susdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.susdeArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.susde_arbitrum_sepolia_oft_allow_burn",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.susde_arbitrum_sepolia_retired_oft_revoke_burn]
+target = ["<%= settings.susdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.susdeArbitrumSepoliaRetiredOft %>",
+]
+depends = [
+    "invoke.susde_arbitrum_sepolia_retired_oft_revoke_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]

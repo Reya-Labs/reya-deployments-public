@@ -1,0 +1,166 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The right to mint and to burn each collateral token, for its OFTs
+#
+# Included by the omnibus, since the token's owner sends these. Both rights
+# are full trust in the OFT: an account on a token's burn list can burn from
+# any balance. So the lists must hold exactly what lanes.toml names plus the
+# token's OFTs, and neither right is ever open to everyone. The read-back
+# checks both.
+#
+# An OFT is given its rights only once the chain's multisig has accepted it:
+# each grant waits for that OFT's acceptance (accept_steps.toml). Until then
+# the contract is the deployer's, and it must not be able to mint.
+###############################################################################
+
+[invoke.usdc_arbitrum_oft_allow_mint]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.usdcArbitrumOft %>"]
+depends = [
+    "invoke.usdc_arbitrum_oft_accept_proxy_admin",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usdc_arbitrum_oft_allow_burn]
+target = ["<%= settings.usdcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.usdcArbitrumOft %>"]
+depends = [
+    "invoke.usdc_arbitrum_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.weth_ethereum_oft_allow_mint]
+target = ["<%= settings.wethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.wethEthereumOft %>"]
+depends = [
+    "invoke.weth_ethereum_oft_accept_proxy_admin",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.weth_ethereum_oft_allow_burn]
+target = ["<%= settings.wethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.wethEthereumOft %>"]
+depends = [
+    "invoke.weth_ethereum_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wbtc_ethereum_oft_allow_mint]
+target = ["<%= settings.wbtcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.wbtcEthereumOft %>"]
+depends = [
+    "invoke.wbtc_ethereum_oft_accept_proxy_admin",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wbtc_ethereum_oft_allow_burn]
+target = ["<%= settings.wbtcReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.wbtcEthereumOft %>"]
+depends = [
+    "invoke.wbtc_ethereum_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wsteth_ethereum_oft_allow_mint]
+target = ["<%= settings.wstethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    "<%= settings.wstethEthereumOft %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_oft_accept_proxy_admin",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.wsteth_ethereum_oft_allow_burn]
+target = ["<%= settings.wstethReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    "<%= settings.wstethEthereumOft %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usde_ethereum_oft_allow_mint]
+target = ["<%= settings.usdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.usdeEthereumOft %>"]
+depends = [
+    "invoke.usde_ethereum_oft_accept_proxy_admin",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.usde_ethereum_oft_allow_burn]
+target = ["<%= settings.usdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.usdeEthereumOft %>"]
+depends = [
+    "invoke.usde_ethereum_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.susde_ethereum_oft_allow_mint]
+target = ["<%= settings.susdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.susdeEthereumOft %>"]
+depends = [
+    "invoke.susde_ethereum_oft_accept_proxy_admin",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]
+
+[invoke.susde_ethereum_oft_allow_burn]
+target = ["<%= settings.susdeReyaErc20 %>"]
+abi = "<%= settings.reyaTokenRightsAbi %>"
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.susdeEthereumOft %>"]
+depends = [
+    "invoke.susde_ethereum_oft_allow_mint",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_lanes",
+]

@@ -1,0 +1,110 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The peers of the collateral lanes' contracts on ethereum (chain 1)
+#
+# A peer is the one contract on another chain whose messages a contract
+# accepts. Setting it is what opens a lane, so it comes last and is a
+# cannonfile of its own.
+#
+# Both addresses come from Cannon's record of the lanes package, this chain's
+# and the other chain's. Cannon refuses to read a record of a build that did
+# not complete, so a peer is never set before both ends are deployed, wired
+# and limited.
+###############################################################################
+include = [
+    "../commons_peers.toml",
+    "../../abis.toml",
+    "../chains.toml",
+    "../stages.toml",
+]
+
+[pull.lanes]
+source = "<%= settings.collateralLanesRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+[pull.reyaNetworkLanes]
+source = "<%= settings.collateralLanesRecord %>"
+chainId = 1729
+depends = ["var.collateral_oft_stages"]
+
+[invoke.weth_ethereum_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaNetworkEid %>",
+    "<%= hexZeroPad(imports.reyaNetworkLanes.settings.wethEthereumOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaNetworkLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaNetworkEid %>",
+    "<%= hexZeroPad(imports.reyaNetworkLanes.settings.wbtcEthereumOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaNetworkLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaNetworkEid %>",
+    "<%= hexZeroPad(imports.reyaNetworkLanes.settings.wstethEthereumOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaNetworkLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaNetworkEid %>",
+    "<%= hexZeroPad(imports.reyaNetworkLanes.settings.usdeEthereumOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaNetworkLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaNetworkEid %>",
+    "<%= hexZeroPad(imports.reyaNetworkLanes.settings.susdeEthereumOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaNetworkLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]

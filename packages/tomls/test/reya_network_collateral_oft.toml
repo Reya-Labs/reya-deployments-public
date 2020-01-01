@@ -1,0 +1,46 @@
+# Fork only: what the Reya Safe sends for the collateral lanes on Reya Network, without the rest of its release.
+#
+# On mainnet the Safe accepts the six OFTs, gives them their rights on the tokens and configures the Periphery
+# in one transaction, as part of an omnibus release that is not written yet. This file holds the first two
+# parts on their own, so that the handover can be rehearsed to its end
+# (packages/tests/scripts/collateral-oft-rehearsal.sh network):
+# - reya_network/accept_steps.toml: the Safe accepts the admin role and the proxy admin of each OFT;
+# - reya_network/token_rights.toml: each OFT is put on its token's mint and burn lists, once it is accepted.
+#
+# The addresses are read from Cannon's record of the lanes package, in the two settings groups the omnibus
+# will define the same way.
+name = "reya-collateral-safe-batch"
+version = "1.0.0"
+preset = "main"
+
+include = [
+    "../src/collateral_oft/abis.toml",
+    "../src/collateral_oft/network/lanes.toml",
+    "../src/collateral_oft/network/stages.toml",
+    "../src/collateral_oft/network/reya_network/accept_steps.toml",
+    "../src/collateral_oft/network/reya_network/token_rights.toml",
+]
+
+[pull.collateralLanes]
+source = "<%= settings.collateralLanesRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+# The OFT of each lane.
+[var.layerzero_collateral_ofts]
+usdcArbitrumOft = "<%= imports.collateralLanes.settings.usdcArbitrumOft %>"
+wethEthereumOft = "<%= imports.collateralLanes.settings.wethEthereumOft %>"
+wbtcEthereumOft = "<%= imports.collateralLanes.settings.wbtcEthereumOft %>"
+wstethEthereumOft = "<%= imports.collateralLanes.settings.wstethEthereumOft %>"
+usdeEthereumOft = "<%= imports.collateralLanes.settings.usdeEthereumOft %>"
+susdeEthereumOft = "<%= imports.collateralLanes.settings.susdeEthereumOft %>"
+depends = ["pull.collateralLanes"]
+
+# The proxy admin of each OFT, which the Safe accepts next to the admin role.
+[var.collateral_oft_accept]
+usdcArbitrumOftProxyAdmin = "<%= imports.collateralLanes.settings.usdcArbitrumOftProxyAdmin %>"
+wethEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.wethEthereumOftProxyAdmin %>"
+wbtcEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.wbtcEthereumOftProxyAdmin %>"
+wstethEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.wstethEthereumOftProxyAdmin %>"
+usdeEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.usdeEthereumOftProxyAdmin %>"
+susdeEthereumOftProxyAdmin = "<%= imports.collateralLanes.settings.susdeEthereumOftProxyAdmin %>"
+depends = ["var.layerzero_collateral_ofts"]

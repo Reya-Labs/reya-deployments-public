@@ -1,0 +1,5 @@
+name = "reya-devnet-collateral-lanes"
+version = "1.0.1"
+preset = "main"
+description = "Reya devnet: LayerZero lockboxes and OFTs for collateral, deployed, wired and limited"
+privateSourceCode = true

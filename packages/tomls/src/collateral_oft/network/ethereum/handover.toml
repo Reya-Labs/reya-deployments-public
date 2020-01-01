@@ -1,0 +1,942 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The handover of the collateral lanes' contracts on ethereum (chain 1),
+# from the account that deployed them to ethereumFinalAdmin
+#
+# Sent by the deployer, which is still each contract's admin: it gives the
+# three operating roles to their final holders and takes its own back, moves
+# the fee deposit, and names the final admin for the admin role and for the
+# proxy admin. Both of those move in two steps, so nothing changes hands
+# until the final admin accepts (accept_steps.toml). The LayerZero delegate
+# follows the admin role by itself.
+#
+# It comes after the peers, and after our own check and LayerZero's review of
+# the lanes as they will run.
+###############################################################################
+include = [
+    "../commons_handover.toml",
+    "../../abis.toml",
+    "../chains.toml",
+    "../stages.toml",
+]
+
+[pull.lanes]
+source = "<%= settings.collateralLanesRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+#####################################
+# wethEthereumLockbox
+#####################################
+[invoke.weth_ethereum_lockbox_grant_final_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumFinalRateLimitManager1 %>",
+]
+depends = ["pull.lanes", "var.collateral_oft_abis", "var.collateral_oft_chains"]
+
+[invoke.weth_ethereum_lockbox_grant_final_pauser_1]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser1 %>",
+]
+depends = [
+    "invoke.weth_ethereum_lockbox_grant_final_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_ethereum_lockbox_grant_final_pauser_2]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser2 %>",
+]
+depends = [
+    "invoke.weth_ethereum_lockbox_grant_final_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_ethereum_lockbox_grant_final_pauser_3]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser3 %>",
+]
+depends = [
+    "invoke.weth_ethereum_lockbox_grant_final_pauser_2",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_ethereum_lockbox_grant_final_pauser_4]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser4 %>",
+]
+depends = [
+    "invoke.weth_ethereum_lockbox_grant_final_pauser_3",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_ethereum_lockbox_grant_final_pauser_5]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser5 %>",
+]
+depends = [
+    "invoke.weth_ethereum_lockbox_grant_final_pauser_4",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_ethereum_lockbox_grant_final_unpauser_1]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalUnpauser1 %>",
+]
+depends = [
+    "invoke.weth_ethereum_lockbox_grant_final_pauser_5",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The holders of the setup give their roles back. No account may be both one of them and a final holder.
+[invoke.weth_ethereum_lockbox_revoke_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumRateLimitManager1 %>",
+]
+depends = [
+    "invoke.weth_ethereum_lockbox_grant_final_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_ethereum_lockbox_revoke_pauser_1]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumPauser1 %>",
+]
+depends = [
+    "invoke.weth_ethereum_lockbox_revoke_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_ethereum_lockbox_revoke_unpauser_1]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumUnpauser1 %>",
+]
+depends = [
+    "invoke.weth_ethereum_lockbox_revoke_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_ethereum_lockbox_set_fee_deposit]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setFeeDeposit"
+args = ["<%= settings.ethereumFinalFeeDeposit %>"]
+depends = [
+    "invoke.weth_ethereum_lockbox_revoke_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The first of two steps. The deployer stays the admin until the final admin accepts.
+[invoke.weth_ethereum_lockbox_begin_admin_transfer]
+target = ["<%= imports.lanes.settings.wethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "beginDefaultAdminTransfer"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = [
+    "invoke.weth_ethereum_lockbox_set_fee_deposit",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_ethereum_lockbox_transfer_proxy_admin]
+target = ["<%= imports.lanes.settings.wethEthereumLockboxProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "owner"
+func = "transferOwnership"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = ["invoke.weth_ethereum_lockbox_begin_admin_transfer"]
+
+#####################################
+# wbtcEthereumLockbox
+#####################################
+[invoke.wbtc_ethereum_lockbox_grant_final_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumFinalRateLimitManager1 %>",
+]
+depends = ["pull.lanes", "var.collateral_oft_abis", "var.collateral_oft_chains"]
+
+[invoke.wbtc_ethereum_lockbox_grant_final_pauser_1]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser1 %>",
+]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_grant_final_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_grant_final_pauser_2]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser2 %>",
+]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_grant_final_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_grant_final_pauser_3]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser3 %>",
+]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_grant_final_pauser_2",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_grant_final_pauser_4]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser4 %>",
+]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_grant_final_pauser_3",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_grant_final_pauser_5]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser5 %>",
+]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_grant_final_pauser_4",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_grant_final_unpauser_1]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalUnpauser1 %>",
+]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_grant_final_pauser_5",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The holders of the setup give their roles back. No account may be both one of them and a final holder.
+[invoke.wbtc_ethereum_lockbox_revoke_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumRateLimitManager1 %>",
+]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_grant_final_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_revoke_pauser_1]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumPauser1 %>",
+]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_revoke_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_revoke_unpauser_1]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumUnpauser1 %>",
+]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_revoke_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_set_fee_deposit]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setFeeDeposit"
+args = ["<%= settings.ethereumFinalFeeDeposit %>"]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_revoke_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The first of two steps. The deployer stays the admin until the final admin accepts.
+[invoke.wbtc_ethereum_lockbox_begin_admin_transfer]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "beginDefaultAdminTransfer"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = [
+    "invoke.wbtc_ethereum_lockbox_set_fee_deposit",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_ethereum_lockbox_transfer_proxy_admin]
+target = ["<%= imports.lanes.settings.wbtcEthereumLockboxProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "owner"
+func = "transferOwnership"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = ["invoke.wbtc_ethereum_lockbox_begin_admin_transfer"]
+
+#####################################
+# wstethEthereumLockbox
+#####################################
+[invoke.wsteth_ethereum_lockbox_grant_final_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumFinalRateLimitManager1 %>",
+]
+depends = ["pull.lanes", "var.collateral_oft_abis", "var.collateral_oft_chains"]
+
+[invoke.wsteth_ethereum_lockbox_grant_final_pauser_1]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser1 %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_grant_final_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_grant_final_pauser_2]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser2 %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_grant_final_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_grant_final_pauser_3]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser3 %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_grant_final_pauser_2",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_grant_final_pauser_4]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser4 %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_grant_final_pauser_3",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_grant_final_pauser_5]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser5 %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_grant_final_pauser_4",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_grant_final_unpauser_1]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalUnpauser1 %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_grant_final_pauser_5",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The holders of the setup give their roles back. No account may be both one of them and a final holder.
+[invoke.wsteth_ethereum_lockbox_revoke_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumRateLimitManager1 %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_grant_final_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_revoke_pauser_1]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumPauser1 %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_revoke_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_revoke_unpauser_1]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumUnpauser1 %>",
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_revoke_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_set_fee_deposit]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setFeeDeposit"
+args = ["<%= settings.ethereumFinalFeeDeposit %>"]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_revoke_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The first of two steps. The deployer stays the admin until the final admin accepts.
+[invoke.wsteth_ethereum_lockbox_begin_admin_transfer]
+target = ["<%= imports.lanes.settings.wstethEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "beginDefaultAdminTransfer"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_set_fee_deposit",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_ethereum_lockbox_transfer_proxy_admin]
+target = ["<%= imports.lanes.settings.wstethEthereumLockboxProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "owner"
+func = "transferOwnership"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = ["invoke.wsteth_ethereum_lockbox_begin_admin_transfer"]
+
+#####################################
+# usdeEthereumLockbox
+#####################################
+[invoke.usde_ethereum_lockbox_grant_final_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumFinalRateLimitManager1 %>",
+]
+depends = ["pull.lanes", "var.collateral_oft_abis", "var.collateral_oft_chains"]
+
+[invoke.usde_ethereum_lockbox_grant_final_pauser_1]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser1 %>",
+]
+depends = [
+    "invoke.usde_ethereum_lockbox_grant_final_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_grant_final_pauser_2]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser2 %>",
+]
+depends = [
+    "invoke.usde_ethereum_lockbox_grant_final_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_grant_final_pauser_3]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser3 %>",
+]
+depends = [
+    "invoke.usde_ethereum_lockbox_grant_final_pauser_2",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_grant_final_pauser_4]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser4 %>",
+]
+depends = [
+    "invoke.usde_ethereum_lockbox_grant_final_pauser_3",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_grant_final_pauser_5]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser5 %>",
+]
+depends = [
+    "invoke.usde_ethereum_lockbox_grant_final_pauser_4",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_grant_final_unpauser_1]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalUnpauser1 %>",
+]
+depends = [
+    "invoke.usde_ethereum_lockbox_grant_final_pauser_5",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The holders of the setup give their roles back. No account may be both one of them and a final holder.
+[invoke.usde_ethereum_lockbox_revoke_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumRateLimitManager1 %>",
+]
+depends = [
+    "invoke.usde_ethereum_lockbox_grant_final_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_revoke_pauser_1]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumPauser1 %>",
+]
+depends = [
+    "invoke.usde_ethereum_lockbox_revoke_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_revoke_unpauser_1]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumUnpauser1 %>",
+]
+depends = [
+    "invoke.usde_ethereum_lockbox_revoke_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_set_fee_deposit]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setFeeDeposit"
+args = ["<%= settings.ethereumFinalFeeDeposit %>"]
+depends = [
+    "invoke.usde_ethereum_lockbox_revoke_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The first of two steps. The deployer stays the admin until the final admin accepts.
+[invoke.usde_ethereum_lockbox_begin_admin_transfer]
+target = ["<%= imports.lanes.settings.usdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "beginDefaultAdminTransfer"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = [
+    "invoke.usde_ethereum_lockbox_set_fee_deposit",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_ethereum_lockbox_transfer_proxy_admin]
+target = ["<%= imports.lanes.settings.usdeEthereumLockboxProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "owner"
+func = "transferOwnership"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = ["invoke.usde_ethereum_lockbox_begin_admin_transfer"]
+
+#####################################
+# susdeEthereumLockbox
+#####################################
+[invoke.susde_ethereum_lockbox_grant_final_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumFinalRateLimitManager1 %>",
+]
+depends = ["pull.lanes", "var.collateral_oft_abis", "var.collateral_oft_chains"]
+
+[invoke.susde_ethereum_lockbox_grant_final_pauser_1]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser1 %>",
+]
+depends = [
+    "invoke.susde_ethereum_lockbox_grant_final_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_grant_final_pauser_2]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser2 %>",
+]
+depends = [
+    "invoke.susde_ethereum_lockbox_grant_final_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_grant_final_pauser_3]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser3 %>",
+]
+depends = [
+    "invoke.susde_ethereum_lockbox_grant_final_pauser_2",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_grant_final_pauser_4]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser4 %>",
+]
+depends = [
+    "invoke.susde_ethereum_lockbox_grant_final_pauser_3",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_grant_final_pauser_5]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalPauser5 %>",
+]
+depends = [
+    "invoke.susde_ethereum_lockbox_grant_final_pauser_4",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_grant_final_unpauser_1]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumFinalUnpauser1 %>",
+]
+depends = [
+    "invoke.susde_ethereum_lockbox_grant_final_pauser_5",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The holders of the setup give their roles back. No account may be both one of them and a final holder.
+[invoke.susde_ethereum_lockbox_revoke_rate_limit_manager_1]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumRateLimitManager1 %>",
+]
+depends = [
+    "invoke.susde_ethereum_lockbox_grant_final_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_revoke_pauser_1]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumPauser1 %>",
+]
+depends = [
+    "invoke.susde_ethereum_lockbox_revoke_rate_limit_manager_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_revoke_unpauser_1]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "revokeRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumUnpauser1 %>",
+]
+depends = [
+    "invoke.susde_ethereum_lockbox_revoke_pauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_set_fee_deposit]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setFeeDeposit"
+args = ["<%= settings.ethereumFinalFeeDeposit %>"]
+depends = [
+    "invoke.susde_ethereum_lockbox_revoke_unpauser_1",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+# The first of two steps. The deployer stays the admin until the final admin accepts.
+[invoke.susde_ethereum_lockbox_begin_admin_transfer]
+target = ["<%= imports.lanes.settings.susdeEthereumLockbox %>"]
+abi = "<%= settings.collateralOftHandoverAbi %>"
+fromCall.func = "defaultAdmin"
+func = "beginDefaultAdminTransfer"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = [
+    "invoke.susde_ethereum_lockbox_set_fee_deposit",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_ethereum_lockbox_transfer_proxy_admin]
+target = ["<%= imports.lanes.settings.susdeEthereumLockboxProxyAdmin %>"]
+abi = "<%= settings.proxyAdmin2StepAbi %>"
+fromCall.func = "owner"
+func = "transferOwnership"
+args = ["<%= settings.ethereumFinalAdmin %>"]
+depends = ["invoke.susde_ethereum_lockbox_begin_admin_transfer"]

@@ -1,0 +1,26 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The collateral lanes' contracts on reyaCronos (chain 89346162): one OFT per lane,
+# deployed, wired, given its role holders and its limits.
+#
+# No peer is set here, so nothing can move over a lane after this build. The
+# peers cannonfile beside this one sets them, and it reads this package's
+# record, which Cannon only hands out once every step here has run.
+###############################################################################
+include = [
+    "../commons_lanes.toml",
+    "../../packages.toml",
+    "../../abis.toml",
+    "../chains.toml",
+    "../lanes.toml",
+    "wiring.toml",
+    "lane_usdc_arbitrum_sepolia.toml",
+    "lane_usdc_optimism_sepolia.toml",
+    "lane_weth_arbitrum_sepolia.toml",
+    "lane_wbtc_arbitrum_sepolia.toml",
+    "lane_wsteth_arbitrum_sepolia.toml",
+    "lane_usde_arbitrum_sepolia.toml",
+    "lane_susde_arbitrum_sepolia.toml",
+]

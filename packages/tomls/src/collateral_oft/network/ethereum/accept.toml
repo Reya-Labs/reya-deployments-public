@@ -1,0 +1,33 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The acceptance of the collateral lanes' contracts on ethereum (chain 1),
+# by ethereumFinalAdmin
+#
+# A multisig sends these, so a build with the deployer's key stops here and
+# its record is what the multisig's transaction is staged from.
+###############################################################################
+include = [
+    "../commons_accept.toml",
+    "../../abis.toml",
+    "../stages.toml",
+    "accept_steps.toml",
+]
+
+[pull.lanes]
+source = "<%= settings.collateralLanesRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+[var.collateral_oft_accept]
+wethEthereumLockbox = "<%= imports.lanes.settings.wethEthereumLockbox %>"
+wethEthereumLockboxProxyAdmin = "<%= imports.lanes.settings.wethEthereumLockboxProxyAdmin %>"
+wbtcEthereumLockbox = "<%= imports.lanes.settings.wbtcEthereumLockbox %>"
+wbtcEthereumLockboxProxyAdmin = "<%= imports.lanes.settings.wbtcEthereumLockboxProxyAdmin %>"
+wstethEthereumLockbox = "<%= imports.lanes.settings.wstethEthereumLockbox %>"
+wstethEthereumLockboxProxyAdmin = "<%= imports.lanes.settings.wstethEthereumLockboxProxyAdmin %>"
+usdeEthereumLockbox = "<%= imports.lanes.settings.usdeEthereumLockbox %>"
+usdeEthereumLockboxProxyAdmin = "<%= imports.lanes.settings.usdeEthereumLockboxProxyAdmin %>"
+susdeEthereumLockbox = "<%= imports.lanes.settings.susdeEthereumLockbox %>"
+susdeEthereumLockboxProxyAdmin = "<%= imports.lanes.settings.susdeEthereumLockboxProxyAdmin %>"
+depends = ["pull.lanes"]
