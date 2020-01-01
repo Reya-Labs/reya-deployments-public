@@ -1,0 +1,31 @@
+# PRO-1137: excluded from the mainnet cutover. Kept for the deferred mainnet collateral stage
+# (../../perpob/deferred/mainnet_collateral_configuration.toml), which includes it. The steps of sUSDe, deUSD and
+# sdeUSD left it with mainnet 1.1.24 and are in configs/tokens.
+
+[invoke.rhedge_global_collateral_config]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setGlobalCollateralConfig"
+args = [
+    "<%= contracts.RHEDGEProxy.address %>",
+    { collateralAdapter_DEPRECATED = "<%= settings.rhedgeCollateralAdapter %>", withdrawalWindowSize = "<%= settings.rhedgeWithdrawalWindowSize %>", withdrawalTvlPercentageLimit = "<%= parseEther(settings.rhedgeWithdrawalTvlPercentageLimitUnscaled)  %>" },
+]
+depends = [
+    'invoke.upgrade_core_proxy',
+    'invoke.upgrade_rhedge_proxy',
+    'var.global_collateral_configs',
+]
+
+[invoke.usde_global_collateral_config]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setGlobalCollateralConfig"
+args = [
+    "<%= contracts.USDEProxy.address %>",
+    { collateralAdapter_DEPRECATED = "<%= settings.usdeCollateralAdapter %>", withdrawalWindowSize = "<%= settings.usdeWithdrawalWindowSize %>", withdrawalTvlPercentageLimit = "<%= parseEther(settings.usdeWithdrawalTvlPercentageLimitUnscaled)  %>" },
+]
+depends = [
+    'invoke.upgrade_core_proxy',
+    'invoke.upgrade_usde_proxy',
+    'var.global_collateral_configs',
+]

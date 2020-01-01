@@ -1,0 +1,95 @@
+{
+  "//": [
+    "The address of every contract of the lanes, on its chain. Nothing reads this file to deploy or to configure:",
+    "the cannonfiles take every address from what Cannon deployed. It is here to be reviewed, and",
+    "packages/tests/scripts/collateral-oft-static.test.mjs fails when it is not what the pinned build",
+    "(src/omnibus/collateral_oft.lock.json) and the settings (chains.toml, lanes.toml) give with CREATE2.",
+    "A change of a token, an endpoint, an admin, a fee deposit or a salt moves the addresses of that lane."
+  ],
+  "contracts": {
+    "usdcArbitrumSepoliaLockbox": {
+      "chain": "arbitrum_sepolia",
+      "proxy": "0x874a1F181cC8233B04BaE31CE95D8632ec0CD316",
+      "implementation": "0x9635a348DfB53b8F5d9161F53C156AA353fd4420",
+      "proxyAdmin": "0x6ec87FfD7f802293beD1524ae1afbd82c0d64D81"
+    },
+    "usdcArbitrumSepoliaOft": {
+      "chain": "reya_cronos",
+      "proxy": "0x466e3E5c5d5d0B06F225DD673F03efab06C23d2A",
+      "implementation": "0x6992fbB2865CA67D128c078048EFEa22a6582557",
+      "proxyAdmin": "0x9A71AA6165e421e43c062BaD0FBfAf9d7dFF52Ff"
+    },
+    "usdcOptimismSepoliaLockbox": {
+      "chain": "optimism_sepolia",
+      "proxy": "0x730C3d925b49DB0B11D0C8627d694A504B0D1229",
+      "implementation": "0x5D7D3934387af34c3C1212cdba6d2fcd91Ccd1C0",
+      "proxyAdmin": "0x6ddA4f0D30825498FF6BA5f4c094B7451CD874aD"
+    },
+    "usdcOptimismSepoliaOft": {
+      "chain": "reya_cronos",
+      "proxy": "0x6ED86EdcD34bC7f533AC5330E34f7bf6d71258D5",
+      "implementation": "0x58AA771285F4ca686634ab596898443c36d7E387",
+      "proxyAdmin": "0x8364A913Bf7DBC1B58aE16a79f0159ca2A5259cd"
+    },
+    "wethArbitrumSepoliaLockbox": {
+      "chain": "arbitrum_sepolia",
+      "proxy": "0x42F2f2d9B255e81D7154Bb5AB2a3a8CBFB2cB521",
+      "implementation": "0xa2F6bcBAE2265444117537AE5dEed5cA99d3665C",
+      "proxyAdmin": "0xe7Fb0FDeb2d8A0b0A7ce9b1b66f1Aa26768d933A"
+    },
+    "wethArbitrumSepoliaOft": {
+      "chain": "reya_cronos",
+      "proxy": "0xeEF3Cdaf4Abd71D6335E3643F4605F991F9F6B37",
+      "implementation": "0x8abF55Bb71C1Bc598d6B15e064913B25cD63Fc4f",
+      "proxyAdmin": "0x7ae5c3Aca3493EBC9E7D85F000279686BBA3aD95"
+    },
+    "wbtcArbitrumSepoliaLockbox": {
+      "chain": "arbitrum_sepolia",
+      "proxy": "0xa59238a1dB90DEC5a0Cbc1602cFA708D453E1655",
+      "implementation": "0x2D4b00a84935A03EC50C6a8E489d3b5b26C6f3B9",
+      "proxyAdmin": "0x09DeA24B12c3490Eb79357e0888D3D02F49D4Fd6"
+    },
+    "wbtcArbitrumSepoliaOft": {
+      "chain": "reya_cronos",
+      "proxy": "0x8599fcd5Cbf94ef7097277C1cb9Fc9C676e30d4E",
+      "implementation": "0xD2Ea76E3Af1a17Af9682c9F4F5c5951B26589D75",
+      "proxyAdmin": "0x7175f2827F903C8B8ec8b5B0B7710cDd4c3AfE41"
+    },
+    "wstethArbitrumSepoliaLockbox": {
+      "chain": "arbitrum_sepolia",
+      "proxy": "0xd8298be4BC00f1c675892e57729E217676B53112",
+      "implementation": "0x21691f3c458991bcb232bE1c098F5b8B4D6e61Af",
+      "proxyAdmin": "0x0714EFE4AcaE48bCf65DA69b454627165D414A0B"
+    },
+    "wstethArbitrumSepoliaOft": {
+      "chain": "reya_cronos",
+      "proxy": "0x65BF5f308c013ADB1345642e3574E85C7007dC2D",
+      "implementation": "0x6Ccf9f8975200Baf4D1f51aaB7855eF9ce8192F2",
+      "proxyAdmin": "0x4dFef8893264Aad9Eb4bd8a49A810dB2aC5Fe2f3"
+    },
+    "usdeArbitrumSepoliaLockbox": {
+      "chain": "arbitrum_sepolia",
+      "proxy": "0x6D0F397B5372AB7354f83aD95c368333DC37A324",
+      "implementation": "0x951A9432555c1f4aa85751A2e34711eEBC3DAF9E",
+      "proxyAdmin": "0x4C018F2bD6e55194569EcEc6928D46884dbEE257"
+    },
+    "usdeArbitrumSepoliaOft": {
+      "chain": "reya_cronos",
+      "proxy": "0x8F17D631d3BC7FB858B8065C0e71743F7f4d4983",
+      "implementation": "0xB7541476a19b94a4217C927CEEDAEA6F757d9537",
+      "proxyAdmin": "0xE51E2E7815467Ae414AD4F41eD1925F6A310fa4e"
+    },
+    "susdeArbitrumSepoliaLockbox": {
+      "chain": "arbitrum_sepolia",
+      "proxy": "0xd89dF51EB4D5bb1cE112A8af95AFcf5f9c2a0173",
+      "implementation": "0x4BA2910937F4862e4dDA185fe3ECbf163036cA76",
+      "proxyAdmin": "0x1Cd85F738909763352Ed3B9604F18C0F8155c391"
+    },
+    "susdeArbitrumSepoliaOft": {
+      "chain": "reya_cronos",
+      "proxy": "0xc8df0E454C00f8c1C4170a9C541e7441522f9639",
+      "implementation": "0x74aef00DEfD10e57db733117ca721769dD57214E",
+      "proxyAdmin": "0x08D88AeB4B1475ebE86B3c3D4D7cC11fC7FbCE95"
+    }
+  }
+}

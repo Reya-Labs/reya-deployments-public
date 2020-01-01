@@ -1,0 +1,178 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# wstethEthereum: the lockbox on ethereum, towards reyaNetwork
+#
+# Deployed, wired, given its role holders and its limits. The peer is not set
+# here: that opens the lane, and it is the peers cannonfile's one job.
+###############################################################################
+
+# The implementation and the proxy in front of it, both created with CREATE2. The proxy's constructor
+# initializes the lockbox with the chain's admin, which so holds every power. Whoever sends this keeps none.
+[clone.wstethEthereumLockbox]
+source = "<%= settings.collateralOftLockboxPackage %>"
+targetPreset = "wsteth-ethereum"
+options.token = "<%= settings.wstethEthereumErc20 %>"
+options.endpoint = "<%= settings.ethereumEndpoint %>"
+options.admin = "<%= settings.ethereumAdmin %>"
+options.feeDeposit = "<%= settings.ethereumFeeDeposit %>"
+options.salt = "<%= settings.wstethEthereumSalt %>"
+depends = [
+    "var.cannonClonePackages",
+    "var.collateral_oft_chains",
+    "var.collateral_oft_lanes",
+]
+
+# The proxy admin is the first contract the proxy creates, so its address follows from the proxy's.
+[var.wsteth_ethereum_lockbox]
+wstethEthereumLockbox = "<%= imports.wstethEthereumLockbox.contracts.Proxy.address %>"
+wstethEthereumLockboxImplementation = "<%= imports.wstethEthereumLockbox.contracts.Implementation.address %>"
+wstethEthereumLockboxProxyAdmin = "<%= getCreateAddress({ from: imports.wstethEthereumLockbox.contracts.Proxy.address, nonce: BigInt(1) }) %>"
+depends = ["clone.wstethEthereumLockbox"]
+
+#####################################
+# Wiring: everything is set on the contract itself, so LayerZero's defaults
+# for the lane are never relied on. Sent by the contract's LayerZero delegate.
+#####################################
+[invoke.wsteth_ethereum_lockbox_set_send_library]
+target = ["<%= settings.ethereumEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wstethEthereumLockbox %>"]
+func = "setSendLibrary"
+args = [
+    "<%= settings.wstethEthereumLockbox %>",
+    "<%= settings.reyaNetworkEid %>",
+    "<%= settings.ethereumSendLibrary %>",
+]
+depends = ["var.wsteth_ethereum_lockbox", "var.collateral_oft_abis"]
+
+# No grace period: there is no earlier library whose messages would still need to arrive.
+[invoke.wsteth_ethereum_lockbox_set_receive_library]
+target = ["<%= settings.ethereumEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wstethEthereumLockbox %>"]
+func = "setReceiveLibrary"
+args = [
+    "<%= settings.wstethEthereumLockbox %>",
+    "<%= settings.reyaNetworkEid %>",
+    "<%= settings.ethereumReceiveLibrary %>",
+    "0",
+]
+depends = ["invoke.wsteth_ethereum_lockbox_set_send_library"]
+
+# Sending: who delivers (config type 1), and which verifiers must attest after how many blocks on this
+# chain (config type 2).
+[invoke.wsteth_ethereum_lockbox_set_send_config]
+target = ["<%= settings.ethereumEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wstethEthereumLockbox %>"]
+func = "setConfig"
+args = [
+    "<%= settings.wstethEthereumLockbox %>",
+    "<%= settings.ethereumSendLibrary %>",
+    [
+        { eid = "<%= settings.reyaNetworkEid %>", configType = 1, config = "<%= settings.ethereumExecutorConfig %>" },
+        { eid = "<%= settings.reyaNetworkEid %>", configType = 2, config = "<%= settings.ethereumSendUlnConfig %>" },
+    ],
+]
+depends = [
+    "invoke.wsteth_ethereum_lockbox_set_receive_library",
+    "var.ethereum_layerzero_configs",
+]
+
+# Receiving: the same verifiers, after the blocks they must wait on reyaNetwork.
+[invoke.wsteth_ethereum_lockbox_set_receive_config]
+target = ["<%= settings.ethereumEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wstethEthereumLockbox %>"]
+func = "setConfig"
+args = [
+    "<%= settings.wstethEthereumLockbox %>",
+    "<%= settings.ethereumReceiveLibrary %>",
+    [
+        { eid = "<%= settings.reyaNetworkEid %>", configType = 2, config = "<%= settings.ethereumReceiveUlnConfigFromReyaNetwork %>" },
+    ],
+]
+depends = ["invoke.wsteth_ethereum_lockbox_set_send_config"]
+
+# The gas every send must pay for on Reya: for a plain transfer (message type 1), and for one with a
+# follow-up call (type 2), where the second amount is for the call itself.
+[invoke.wsteth_ethereum_lockbox_set_enforced_options]
+target = ["wstethEthereumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setEnforcedOptions"
+args = [
+    [
+        { eid = "<%= settings.reyaNetworkEid %>", msgType = 1, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128'], [3, 1, 17, 1, settings.wstethEthereumReceiveOnReyaGas]) %>" },
+        { eid = "<%= settings.reyaNetworkEid %>", msgType = 2, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128', 'uint8', 'uint16', 'uint8', 'uint16', 'uint128'], [3, 1, 17, 1, settings.wstethEthereumReceiveOnReyaWithCallGas, 1, 19, 3, 0, settings.wstethEthereumCallOnReyaGas]) %>" },
+    ],
+]
+depends = ["invoke.wsteth_ethereum_lockbox_set_receive_config"]
+
+#####################################
+# Roles: the holders chains.toml names. The roles that skip, clear, burn or
+# nilify a message, and the one that sets fees, are given to nobody.
+#####################################
+[invoke.wsteth_ethereum_lockbox_grant_rate_limit_manager_1]
+target = ["wstethEthereumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.ethereumRateLimitManager1 %>",
+]
+depends = ["invoke.wsteth_ethereum_lockbox_set_enforced_options"]
+
+[invoke.wsteth_ethereum_lockbox_grant_pauser_1]
+target = ["wstethEthereumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.ethereumPauser1 %>",
+]
+depends = ["invoke.wsteth_ethereum_lockbox_grant_rate_limit_manager_1"]
+
+[invoke.wsteth_ethereum_lockbox_grant_unpauser_1]
+target = ["wstethEthereumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.ethereumUnpauser1 %>",
+]
+depends = ["invoke.wsteth_ethereum_lockbox_grant_pauser_1"]
+
+#####################################
+# Limits: per lane, gross, with no exemptions. A new contract lets nothing
+# through until its lane has limits, and every destination without limits of
+# its own stays closed.
+#####################################
+# Brings the lane's usage up to date, so that what was used under earlier limits is counted at their rate.
+# The step's name ends in a fingerprint of the limits below. A change of limits so renames it, and Cannon
+# runs it again before it sets the new ones.
+[invoke.wsteth_ethereum_lockbox_checkpoint_rate_limits_5663d54d]
+target = ["wstethEthereumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "checkpointRateLimits"
+args = [["<%= settings.reyaNetworkEid %>"]]
+depends = ["invoke.wsteth_ethereum_lockbox_grant_unpauser_1"]
+
+# What the lockbox lets out is what leaves the source chain, and what it accepts is what comes back from Reya.
+# The lane has its own limits (not the contract-wide default), each direction is counted on its own (no
+# netting), and nobody is let past them.
+[invoke.wsteth_ethereum_lockbox_set_rate_limits]
+target = ["wstethEthereumLockbox.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setRateLimitConfigs"
+args = [
+    [
+        { id = "<%= settings.reyaNetworkEid %>", config = { overrideDefaultConfig = true, outboundEnabled = true, inboundEnabled = true, netAccountingEnabled = false, addressExemptionEnabled = false, outboundLimit = "<%= parseUnits(settings.wstethEthereumSourceToReyaSend, parseInt(settings.wstethDecimals)) %>", inboundLimit = "<%= parseUnits(settings.wstethEthereumReyaToSourceReceive, parseInt(settings.wstethDecimals)) %>", outboundWindow = "<%= settings.wstethEthereumWindow %>", inboundWindow = "<%= settings.wstethEthereumWindow %>" } },
+    ],
+]
+depends = ["invoke.wsteth_ethereum_lockbox_checkpoint_rate_limits_5663d54d"]

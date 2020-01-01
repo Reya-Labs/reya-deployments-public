@@ -1,0 +1,254 @@
+# A fast stop for the supply of the tokens that Socket bridges (RET-384, decision 2). Mainnet only.
+#
+# The pausers are deniers of `global` on every token already. A deny on `global` stops a forged mint,
+# and with it every transfer and approval of the token, for every holder. Here they also become
+# deniers of `mint` and `burn` on the eight tokens that have a Socket controller: USDC, WETH, WBTC,
+# wstETH, USDe and sUSDe, which get a LayerZero lane, and deUSD and sdeUSD, which get none. For those
+# two Socket is the only bridge, and these flags are what closes it on Reya when Socket stops.
+# A deny on `mint` stops new supply, which is what an arrival over a bridge asks for, and leaves the
+# token usable. A deny on `burn` stops the token leaving Reya over a bridge. On USDC that includes
+# rUSD, which leaves Reya as USDC.
+#
+# A denier can only switch a flag off; switching it back on needs the owner. `setDeniers` replaces
+# the list: both lists are empty on all eight tokens today, so nothing is dropped. No step here puts
+# an account on a `mint` or `burn` list or opens either flag.
+
+[invoke.usdc_set_pausers_mint]
+target = ["USDCProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_usdc_proxy"]
+
+[invoke.usdc_set_pausers_burn]
+target = ["USDCProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_usdc_proxy"]
+
+[invoke.weth_set_pausers_mint]
+target = ["WETHProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_weth_proxy"]
+
+[invoke.weth_set_pausers_burn]
+target = ["WETHProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_weth_proxy"]
+
+[invoke.wbtc_set_pausers_mint]
+target = ["WBTCProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_wbtc_proxy"]
+
+[invoke.wbtc_set_pausers_burn]
+target = ["WBTCProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_wbtc_proxy"]
+
+[invoke.wsteth_set_pausers_mint]
+target = ["WSTETHProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_wsteth_proxy"]
+
+[invoke.wsteth_set_pausers_burn]
+target = ["WSTETHProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_wsteth_proxy"]
+
+[invoke.usde_set_pausers_mint]
+target = ["USDEProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_usde_proxy"]
+
+[invoke.usde_set_pausers_burn]
+target = ["USDEProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_usde_proxy"]
+
+[invoke.susde_set_pausers_mint]
+target = ["SUSDEProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_susde_proxy"]
+
+[invoke.susde_set_pausers_burn]
+target = ["SUSDEProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_susde_proxy"]
+
+[invoke.deusd_set_pausers_mint]
+target = ["DEUSDProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_deusd_proxy"]
+
+[invoke.deusd_set_pausers_burn]
+target = ["DEUSDProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_deusd_proxy"]
+
+[invoke.sdeusd_set_pausers_mint]
+target = ["SDEUSDProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('mint')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_sdeusd_proxy"]
+
+[invoke.sdeusd_set_pausers_burn]
+target = ["SDEUSDProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('burn')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_sdeusd_proxy"]

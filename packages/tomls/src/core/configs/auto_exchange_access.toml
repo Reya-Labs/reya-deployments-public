@@ -1,0 +1,269 @@
+# Mainnet auto-exchange access from 1.1.17. Each step runs after the token's original
+# *_auto_exchange_access step, which is left as it was because devnet shares tokens/rkeyrock.toml and
+# tokens/rflow.toml; this file is mainnet only.
+# - wETH, wBTC, wstETH and USDe: only ae_liquidator1 (our keeper, account 20221) and ae_liquidator3
+#   (external AE bot) may auto-exchange them. allowAll goes off and both join the allowlist.
+# - wETH and wBTC also admit ae_liquidator4 (our market-making bot's auto-exchange signer, account
+#   136260), which auto-exchanges only those two.
+# - deUSD, sdeUSD, rSelini, rAmber, rHedge, rKeyrock and rFlow: closed to every caller. allowAll goes
+#   off and the allowlist stays empty.
+# sUSDe is closed to every caller in tokens/susde.toml. srUSD is unchanged: its Core flag admits only
+# the passive pool, which keeps its own allowlist (passive_pool/configs/feature_flags.toml).
+
+[invoke.weth_auto_exchange_keepers_only]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WETHProxy.address])) %>",
+    false,
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.weth_auto_exchange_access"]
+
+[invoke.weth_auto_exchange_allow_ae_liquidator1]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WETHProxy.address])) %>",
+    "<%= settings.ae_liquidator1 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.weth_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.weth_auto_exchange_allow_ae_liquidator3]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WETHProxy.address])) %>",
+    "<%= settings.ae_liquidator3 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.weth_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.weth_auto_exchange_allow_ae_liquidator4]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WETHProxy.address])) %>",
+    "<%= settings.ae_liquidator4 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.weth_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.wbtc_auto_exchange_keepers_only]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WBTCProxy.address])) %>",
+    false,
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.wbtc_auto_exchange_access"]
+
+[invoke.wbtc_auto_exchange_allow_ae_liquidator1]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WBTCProxy.address])) %>",
+    "<%= settings.ae_liquidator1 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.wbtc_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.wbtc_auto_exchange_allow_ae_liquidator3]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WBTCProxy.address])) %>",
+    "<%= settings.ae_liquidator3 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.wbtc_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.wbtc_auto_exchange_allow_ae_liquidator4]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WBTCProxy.address])) %>",
+    "<%= settings.ae_liquidator4 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.wbtc_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.wsteth_auto_exchange_keepers_only]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WSTETHProxy.address])) %>",
+    false,
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.wsteth_auto_exchange_access"]
+
+[invoke.wsteth_auto_exchange_allow_ae_liquidator1]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WSTETHProxy.address])) %>",
+    "<%= settings.ae_liquidator1 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.wsteth_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.wsteth_auto_exchange_allow_ae_liquidator3]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.WSTETHProxy.address])) %>",
+    "<%= settings.ae_liquidator3 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.wsteth_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.usde_auto_exchange_keepers_only]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.USDEProxy.address])) %>",
+    false,
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.usde_auto_exchange_access"]
+
+[invoke.usde_auto_exchange_allow_ae_liquidator1]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.USDEProxy.address])) %>",
+    "<%= settings.ae_liquidator1 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.usde_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.usde_auto_exchange_allow_ae_liquidator3]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.USDEProxy.address])) %>",
+    "<%= settings.ae_liquidator3 %>",
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "invoke.usde_auto_exchange_access",
+    "var.ae_liquidators",
+]
+
+[invoke.deusd_auto_exchange_closed]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.DEUSDProxy.address])) %>",
+    false,
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.deusd_auto_exchange_access"]
+
+[invoke.sdeusd_auto_exchange_closed]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.SDEUSDProxy.address])) %>",
+    false,
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.sdeusd_auto_exchange_access"]
+
+[invoke.rselini_auto_exchange_closed]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.RSELINIProxy.address])) %>",
+    false,
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.rselini_auto_exchange_access"]
+
+[invoke.ramber_auto_exchange_closed]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.RAMBERProxy.address])) %>",
+    false,
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.ramber_auto_exchange_access"]
+
+[invoke.rhedge_auto_exchange_closed]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), contracts.RHEDGEProxy.address])) %>",
+    false,
+]
+depends = ["invoke.upgrade_core_proxy", "invoke.rhedge_auto_exchange_access"]
+
+[invoke.rkeyrock_auto_exchange_closed]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), settings.rkeyrockProxyAddress])) %>",
+    false,
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "var.receipt_token_addresses",
+    "invoke.rkeyrock_auto_exchange_access",
+]
+
+[invoke.rflow_auto_exchange_closed]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','address'],[keccak256(hexlify('autoExchange')), settings.rflowProxyAddress])) %>",
+    false,
+]
+depends = [
+    "invoke.upgrade_core_proxy",
+    "var.receipt_token_addresses",
+    "invoke.rflow_auto_exchange_access",
+]

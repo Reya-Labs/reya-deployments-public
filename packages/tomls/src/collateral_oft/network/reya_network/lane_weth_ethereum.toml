@@ -1,0 +1,180 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# wethEthereum: the OFT on reyaNetwork, towards ethereum
+#
+# Deployed, wired, given its role holders and its limits. The peer is not set
+# here: that opens the lane, and it is the peers cannonfile's one job.
+###############################################################################
+
+# The implementation and the proxy in front of it, both created with CREATE2. The proxy's constructor
+# initializes the OFT with the chain's admin, which so holds every power. Whoever sends this keeps none.
+[clone.wethEthereumOft]
+source = "<%= settings.collateralOftOftPackage %>"
+targetPreset = "weth-ethereum"
+options.token = "<%= settings.wethReyaErc20 %>"
+options.endpoint = "<%= settings.reyaNetworkEndpoint %>"
+options.admin = "<%= settings.reyaNetworkAdmin %>"
+options.feeDeposit = "<%= settings.reyaNetworkFeeDeposit %>"
+options.salt = "<%= settings.wethEthereumSalt %>"
+depends = [
+    "var.cannonClonePackages",
+    "var.collateral_oft_chains",
+    "var.collateral_oft_lanes",
+]
+
+# The proxy admin is the first contract the proxy creates, so its address follows from the proxy's.
+[var.weth_ethereum_oft]
+wethEthereumOft = "<%= imports.wethEthereumOft.contracts.Proxy.address %>"
+wethEthereumOftImplementation = "<%= imports.wethEthereumOft.contracts.Implementation.address %>"
+wethEthereumOftProxyAdmin = "<%= getCreateAddress({ from: imports.wethEthereumOft.contracts.Proxy.address, nonce: BigInt(1) }) %>"
+depends = ["clone.wethEthereumOft"]
+
+#####################################
+# Wiring: everything is set on the contract itself, so LayerZero's defaults
+# for the lane are never relied on. Sent by the contract's LayerZero delegate.
+#####################################
+[invoke.weth_ethereum_oft_set_send_library]
+target = ["<%= settings.reyaNetworkEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wethEthereumOft %>"]
+func = "setSendLibrary"
+args = [
+    "<%= settings.wethEthereumOft %>",
+    "<%= settings.ethereumEid %>",
+    "<%= settings.reyaNetworkSendLibrary %>",
+]
+depends = ["var.weth_ethereum_oft", "var.collateral_oft_abis"]
+
+# No grace period: there is no earlier library whose messages would still need to arrive.
+[invoke.weth_ethereum_oft_set_receive_library]
+target = ["<%= settings.reyaNetworkEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wethEthereumOft %>"]
+func = "setReceiveLibrary"
+args = [
+    "<%= settings.wethEthereumOft %>",
+    "<%= settings.ethereumEid %>",
+    "<%= settings.reyaNetworkReceiveLibrary %>",
+    "0",
+]
+depends = ["invoke.weth_ethereum_oft_set_send_library"]
+
+# Sending: who delivers (config type 1), and which verifiers must attest after how many blocks on this
+# chain (config type 2).
+[invoke.weth_ethereum_oft_set_send_config]
+target = ["<%= settings.reyaNetworkEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wethEthereumOft %>"]
+func = "setConfig"
+args = [
+    "<%= settings.wethEthereumOft %>",
+    "<%= settings.reyaNetworkSendLibrary %>",
+    [
+        { eid = "<%= settings.ethereumEid %>", configType = 1, config = "<%= settings.reyaNetworkExecutorConfig %>" },
+        { eid = "<%= settings.ethereumEid %>", configType = 2, config = "<%= settings.reyaNetworkSendUlnConfig %>" },
+    ],
+]
+depends = [
+    "invoke.weth_ethereum_oft_set_receive_library",
+    "var.reya_network_layerzero_configs",
+]
+
+# Receiving: the same verifiers, after the blocks they must wait on ethereum.
+[invoke.weth_ethereum_oft_set_receive_config]
+target = ["<%= settings.reyaNetworkEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.wethEthereumOft %>"]
+func = "setConfig"
+args = [
+    "<%= settings.wethEthereumOft %>",
+    "<%= settings.reyaNetworkReceiveLibrary %>",
+    [
+        { eid = "<%= settings.ethereumEid %>", configType = 2, config = "<%= settings.reyaNetworkReceiveUlnConfigFromEthereum %>" },
+    ],
+]
+depends = ["invoke.weth_ethereum_oft_set_send_config"]
+
+# The gas every send must pay for on the source chain, where a transfer unlocks: for a plain transfer
+# (message type 1), and for one that carries a follow-up call (type 2). Nothing on a source chain takes such a
+# call, so no gas is enforced for the call itself. Without a minimum for type 2, a sender could pay for almost
+# no gas: the tokens would be burnt on Reya and the unlock would wait until someone delivered it again.
+[invoke.weth_ethereum_oft_set_enforced_options]
+target = ["wethEthereumOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setEnforcedOptions"
+args = [
+    [
+        { eid = "<%= settings.ethereumEid %>", msgType = 1, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128'], [3, 1, 17, 1, settings.wethEthereumReceiveOnSourceGas]) %>" },
+        { eid = "<%= settings.ethereumEid %>", msgType = 2, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128'], [3, 1, 17, 1, settings.wethEthereumReceiveOnSourceWithCallGas]) %>" },
+    ],
+]
+depends = ["invoke.weth_ethereum_oft_set_receive_config"]
+
+#####################################
+# Roles: the holders chains.toml names. The roles that skip, clear, burn or
+# nilify a message, and the one that sets fees, are given to nobody.
+#####################################
+[invoke.weth_ethereum_oft_grant_rate_limit_manager_1]
+target = ["wethEthereumOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.reyaNetworkRateLimitManager1 %>",
+]
+depends = ["invoke.weth_ethereum_oft_set_enforced_options"]
+
+[invoke.weth_ethereum_oft_grant_pauser_1]
+target = ["wethEthereumOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.reyaNetworkPauser1 %>",
+]
+depends = ["invoke.weth_ethereum_oft_grant_rate_limit_manager_1"]
+
+[invoke.weth_ethereum_oft_grant_unpauser_1]
+target = ["wethEthereumOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.reyaNetworkUnpauser1 %>",
+]
+depends = ["invoke.weth_ethereum_oft_grant_pauser_1"]
+
+#####################################
+# Limits: per lane, gross, with no exemptions. A new contract lets nothing
+# through until its lane has limits, and every destination without limits of
+# its own stays closed.
+#####################################
+# Brings the lane's usage up to date, so that what was used under earlier limits is counted at their rate.
+# The step's name ends in a fingerprint of the limits below. A change of limits so renames it, and Cannon
+# runs it again before it sets the new ones.
+[invoke.weth_ethereum_oft_checkpoint_rate_limits_57583698]
+target = ["wethEthereumOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "checkpointRateLimits"
+args = [["<%= settings.ethereumEid %>"]]
+depends = ["invoke.weth_ethereum_oft_grant_unpauser_1"]
+
+# What the OFT lets out is what leaves Reya, and what it accepts is what arrives from the source chain.
+# The lane has its own limits (not the contract-wide default), each direction is counted on its own (no
+# netting), and nobody is let past them.
+[invoke.weth_ethereum_oft_set_rate_limits]
+target = ["wethEthereumOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setRateLimitConfigs"
+args = [
+    [
+        { id = "<%= settings.ethereumEid %>", config = { overrideDefaultConfig = true, outboundEnabled = true, inboundEnabled = true, netAccountingEnabled = false, addressExemptionEnabled = false, outboundLimit = "<%= parseUnits(settings.wethEthereumReyaToSourceSend, parseInt(settings.wethDecimals)) %>", inboundLimit = "<%= parseUnits(settings.wethEthereumSourceToReyaReceive, parseInt(settings.wethDecimals)) %>", outboundWindow = "<%= settings.wethEthereumWindow %>", inboundWindow = "<%= settings.wethEthereumWindow %>" } },
+    ],
+]
+depends = ["invoke.weth_ethereum_oft_checkpoint_rate_limits_57583698"]

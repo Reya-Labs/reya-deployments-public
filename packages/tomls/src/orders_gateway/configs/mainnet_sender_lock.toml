@@ -1,0 +1,183 @@
+# Sender lock (PRO-1168, step 0). Mainnet only.
+#
+# A fill settles only with a matching-engine signature AND a caller on `conditional_orders`.
+# The flag gates executeFill and batchExecuteFill and nothing else, and only the ME broadcaster
+# (0x102C12833b27db585FBfCaf53B55bDBCD8432e2b, orders_gateway_enable_mainnet_me_broadcaster)
+# sends fills. The 14 other members below are removed, so the broadcaster is the one allowed
+# sender. Each removal is ordered after the step that granted it, so a build from scratch ends
+# in the same state.
+#
+# The pausers also become deniers on `conditional_orders`. A denier can only switch a flag off
+# (setFeatureFlagDenyAll(feature, true)); switching it back on needs the owner. They are not made
+# deniers on `matching_engine_publisher`: a deny there stops nothing that a `conditional_orders`
+# deny does not, and it is the worse stop (the transaction succeeds, every fill fails and the ME
+# keeps matching).
+
+# conditional order bot 1
+[invoke.orders_gateway_sender_lock_remove_co_execution_bot1]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.co_execution_bot1 %>",
+]
+depends = ["invoke.orders_gateway_enable_execution_bot"]
+
+# conditional order bot 2
+[invoke.orders_gateway_sender_lock_remove_co_execution_bot2]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.co_execution_bot2 %>",
+]
+depends = ["invoke.orders_gateway_enable_execution_bot_2"]
+
+# main API executor 1
+[invoke.orders_gateway_sender_lock_remove_co_execution_bot3]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.co_execution_bot3 %>",
+]
+depends = ["invoke.orders_gateway_enable_execution_bot_3"]
+
+# main API executor 2
+[invoke.orders_gateway_sender_lock_remove_co_execution_bot4]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.co_execution_bot4 %>",
+]
+depends = ["invoke.orders_gateway_enable_execution_bot_4"]
+
+# ops API executor 1
+[invoke.orders_gateway_sender_lock_remove_co_execution_bot5]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.co_execution_bot5 %>",
+]
+depends = ["invoke.orders_gateway_enable_execution_bot_5"]
+
+# ops API executor 2
+[invoke.orders_gateway_sender_lock_remove_co_execution_bot6]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.co_execution_bot6 %>",
+]
+depends = ["invoke.orders_gateway_enable_execution_bot_6"]
+
+# staging API executor
+[invoke.orders_gateway_sender_lock_remove_co_execution_bot7]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.co_execution_bot7 %>",
+]
+depends = ["invoke.orders_gateway_enable_execution_bot_7"]
+
+# ws-exec relayer (staging)
+[invoke.orders_gateway_sender_lock_remove_co_execution_bot8]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.co_execution_bot8 %>",
+]
+depends = ["invoke.orders_gateway_enable_execution_bot_8"]
+
+# ws-exec relayer (prod)
+[invoke.orders_gateway_sender_lock_remove_co_execution_bot9]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.co_execution_bot9 %>",
+]
+depends = ["invoke.orders_gateway_enable_execution_bot_9"]
+
+# August 2025 rotation bot 1
+[invoke.orders_gateway_sender_lock_remove_d06082025_co_execution_bot_1]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.d06082025_co_execution_bot_1 %>",
+]
+depends = ["invoke.orders_gateway_enable_access_d06082025_co_execution_bot_1"]
+
+# August 2025 rotation bot 2
+[invoke.orders_gateway_sender_lock_remove_d06082025_co_execution_bot_2]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.d06082025_co_execution_bot_2 %>",
+]
+depends = ["invoke.orders_gateway_enable_access_d06082025_co_execution_bot_2"]
+
+# August 2025 rotation bot 3
+[invoke.orders_gateway_sender_lock_remove_d06082025_co_execution_bot_3]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.d06082025_co_execution_bot_3 %>",
+]
+depends = ["invoke.orders_gateway_enable_access_d06082025_co_execution_bot_3"]
+
+# August 2025 rotation bot 4
+[invoke.orders_gateway_sender_lock_remove_d06082025_co_execution_bot_4]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.d06082025_co_execution_bot_4 %>",
+]
+depends = ["invoke.orders_gateway_enable_access_d06082025_co_execution_bot_4"]
+
+# August 2025 rotation bot 5
+[invoke.orders_gateway_sender_lock_remove_d06082025_co_execution_bot_5]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    "<%= settings.d06082025_co_execution_bot_5 %>",
+]
+depends = ["invoke.orders_gateway_enable_access_d06082025_co_execution_bot_5"]
+
+[invoke.orders_gateway_set_pausers_conditional_orders]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(hexlify('conditional_orders')) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.orders_gateway_disable_conditional_orders_allow_all"]

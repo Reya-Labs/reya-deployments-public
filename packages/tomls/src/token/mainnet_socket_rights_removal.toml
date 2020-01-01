@@ -1,0 +1,180 @@
+# Socket's controllers leave the `mint` and `burn` lists of the eight tokens they bridged (RET-378). Mainnet only.
+#
+# Socket bridged eight tokens to Reya: USDC, WETH, WBTC, wstETH, USDe, sUSDe, deUSD and sdeUSD. Its controller on
+# Reya minted a token when a deposit arrived and burned it when a withdrawal left, so each controller was on its
+# token's two lists (tokens/*.toml, `<token>_mint_permission` and `<token>_burn_permission`). The first six move over
+# their LayerZero lanes since mainnet 1.1.24, and the bridge over Socket is closed: on 22 December 2026 every one of
+# its counters on Reya read zero, its vaults held nothing but dust, and deposits were stopped on every source chain.
+# A controller with nothing left to bridge needs neither right.
+#
+# What is left on each list after these sixteen calls:
+# - USDC, WETH, WBTC, wstETH, USDe and sUSDe: the OFT of the token's lane, alone
+#   (../collateral_oft/network/reya_network/token_rights.toml).
+# - deUSD and sdeUSD: nobody. They have no lane, so no account can mint or burn them until the owner names one.
+#
+# Nothing else changes. The four pausers stay deniers of both flags (mainnet_mint_burn_pausers.toml), neither flag is
+# opened or denied, and no account is added to a list. No Periphery setting changes either: its Socket rows stay
+# (../periphery/configs/tokens), and a withdrawal through them reverts, as it did before this, since a counter at zero
+# lets nothing out.
+#
+# Each removal is ordered after the step that granted the right, which stays in the graph because the executed step
+# is keyed on its values, and, where the token has a lane, after the OFT got the same right. So a build from scratch
+# ends in the same state and never passes through a token of a lane that nobody can mint. USDT, DAI and mF-ONE have
+# a controller too and never gave it a right (tokens/usdt.toml, tokens/dai.toml, tokens/mfone.toml), so they are not
+# here.
+
+# -----------------------------------------------
+# USDC: Socket controller 0x1d43076909Ca139BFaC4EbB7194518bE3638fc76
+# -----------------------------------------------
+
+[invoke.usdc_remove_socket_mint_permission]
+target = ["USDCProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.usdcController %>"]
+depends = ["invoke.usdc_mint_permission", "invoke.usdc_arbitrum_oft_allow_mint"]
+
+[invoke.usdc_remove_socket_burn_permission]
+target = ["USDCProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.usdcController %>"]
+depends = ["invoke.usdc_burn_permission", "invoke.usdc_arbitrum_oft_allow_burn"]
+
+# -----------------------------------------------
+# WETH: Socket controller 0xF0E49Dafc687b5ccc8B31b67d97B5985D1cAC4CB
+# -----------------------------------------------
+
+[invoke.weth_remove_socket_mint_permission]
+target = ["WETHProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.wethController %>"]
+depends = ["invoke.weth_mint_permission", "invoke.weth_ethereum_oft_allow_mint"]
+
+[invoke.weth_remove_socket_burn_permission]
+target = ["WETHProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.wethController %>"]
+depends = ["invoke.weth_burn_permission", "invoke.weth_ethereum_oft_allow_burn"]
+
+# -----------------------------------------------
+# WBTC: Socket controller 0xBF839f4dfF854F7a363A033D57ec872dC8556693
+# -----------------------------------------------
+
+[invoke.wbtc_remove_socket_mint_permission]
+target = ["WBTCProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.wbtcController %>"]
+depends = ["invoke.wbtc_mint_permission", "invoke.wbtc_ethereum_oft_allow_mint"]
+
+[invoke.wbtc_remove_socket_burn_permission]
+target = ["WBTCProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.wbtcController %>"]
+depends = ["invoke.wbtc_burn_permission", "invoke.wbtc_ethereum_oft_allow_burn"]
+
+# -----------------------------------------------
+# wstETH: Socket controller 0x454bd326Fb446702C22E1b5097942dA1c9852aAC
+# -----------------------------------------------
+
+[invoke.wsteth_remove_socket_mint_permission]
+target = ["WSTETHProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.wstethController %>"]
+depends = [
+    "invoke.wsteth_mint_permission",
+    "invoke.wsteth_ethereum_oft_allow_mint",
+]
+
+[invoke.wsteth_remove_socket_burn_permission]
+target = ["WSTETHProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.wstethController %>"]
+depends = [
+    "invoke.wsteth_burn_permission",
+    "invoke.wsteth_ethereum_oft_allow_burn",
+]
+
+# -----------------------------------------------
+# USDe: Socket controller 0xF5D4ea96d2efbdAB9C63fA85d2c45e8B75dF640c
+# -----------------------------------------------
+
+[invoke.usde_remove_socket_mint_permission]
+target = ["USDEProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.usdeController %>"]
+depends = ["invoke.usde_mint_permission", "invoke.usde_ethereum_oft_allow_mint"]
+
+[invoke.usde_remove_socket_burn_permission]
+target = ["USDEProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.usdeController %>"]
+depends = ["invoke.usde_burn_permission", "invoke.usde_ethereum_oft_allow_burn"]
+
+# -----------------------------------------------
+# sUSDe: Socket controller 0x3379f120917fb67728d6Db6065d9fDBBd1507A7B
+# -----------------------------------------------
+
+[invoke.susde_remove_socket_mint_permission]
+target = ["SUSDEProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.susdeController %>"]
+depends = [
+    "invoke.susde_mint_permission",
+    "invoke.susde_ethereum_oft_allow_mint",
+]
+
+[invoke.susde_remove_socket_burn_permission]
+target = ["SUSDEProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.susdeController %>"]
+depends = [
+    "invoke.susde_burn_permission",
+    "invoke.susde_ethereum_oft_allow_burn",
+]
+
+# -----------------------------------------------
+# deUSD: Socket controller 0x322A8EA44716586b6BB31456055e61B28da4f1C1
+# -----------------------------------------------
+
+[invoke.deusd_remove_socket_mint_permission]
+target = ["DEUSDProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.deusdController %>"]
+depends = ["invoke.deusd_mint_permission"]
+
+[invoke.deusd_remove_socket_burn_permission]
+target = ["DEUSDProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.deusdController %>"]
+depends = ["invoke.deusd_burn_permission"]
+
+# -----------------------------------------------
+# sdeUSD: Socket controller 0xCDb4A30CEBbf9d8C14e4e96fDe6EA7E40c6f3f5B
+# -----------------------------------------------
+
+[invoke.sdeusd_remove_socket_mint_permission]
+target = ["SDEUSDProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('mint')) %>", "<%= settings.sdeusdController %>"]
+depends = ["invoke.sdeusd_mint_permission"]
+
+[invoke.sdeusd_remove_socket_burn_permission]
+target = ["SDEUSDProxy"]
+fromCall.func = "owner"
+func = "removeFromFeatureFlagAllowlist"
+args = ["<%= keccak256(hexlify('burn')) %>", "<%= settings.sdeusdController %>"]
+depends = ["invoke.sdeusd_burn_permission"]

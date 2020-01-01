@@ -1,0 +1,46 @@
+# Third crypto relaunch cohort, the alt batch (completed 1.1.20): kPEPE (18), ADA (26) and LTC (38).
+# Clear their historical closure denials only after all three native configurations are ready.
+# Included by mainnet only; devnet never denied these markets. VVV (98) and STRK (99) are new and
+# enabled by their own create steps. API admission and UI publication remain separate rollout steps.
+
+[invoke.market_18pepe1k_clear_trading_denial]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagDenyAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','uint128'],[keccak256(hexlify('marketEnabled')),settings.market18Pepe1kId])) %>",
+    false,
+]
+depends = [
+    "invoke.market_18pepe1k_set_market_config",
+    "invoke.market_26ada_set_market_config",
+    "invoke.market_38ltc_set_market_config",
+]
+
+[invoke.market_26ada_clear_trading_denial]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagDenyAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','uint128'],[keccak256(hexlify('marketEnabled')),settings.market26AdaId])) %>",
+    false,
+]
+depends = [
+    "invoke.market_18pepe1k_set_market_config",
+    "invoke.market_26ada_set_market_config",
+    "invoke.market_38ltc_set_market_config",
+]
+
+[invoke.market_38ltc_clear_trading_denial]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagDenyAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','uint128'],[keccak256(hexlify('marketEnabled')),settings.market38LtcId])) %>",
+    false,
+]
+depends = [
+    "invoke.market_18pepe1k_set_market_config",
+    "invoke.market_26ada_set_market_config",
+    "invoke.market_38ltc_set_market_config",
+]

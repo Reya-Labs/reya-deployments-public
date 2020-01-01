@@ -1,0 +1,126 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# The peers of the collateral lanes' contracts on arbitrumSepolia (chain 421614)
+#
+# A peer is the one contract on another chain whose messages a contract
+# accepts. Setting it is what opens a lane, so it comes last and is a
+# cannonfile of its own.
+#
+# Both addresses come from Cannon's record of the lanes package, this chain's
+# and the other chain's. Cannon refuses to read a record of a build that did
+# not complete, so a peer is never set before both ends are deployed, wired
+# and limited.
+###############################################################################
+include = [
+    "../commons_peers.toml",
+    "../../abis.toml",
+    "../chains.toml",
+    "../stages.toml",
+]
+
+[pull.lanes]
+source = "<%= settings.collateralLanesRecord %>"
+depends = ["var.collateral_oft_stages"]
+
+[pull.reyaCronosLanes]
+source = "<%= settings.collateralLanesRecord %>"
+chainId = 89346162
+depends = ["var.collateral_oft_stages"]
+
+[invoke.usdc_arbitrum_sepolia_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.usdcArbitrumSepoliaLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaCronosEid %>",
+    "<%= hexZeroPad(imports.reyaCronosLanes.settings.usdcArbitrumSepoliaOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaCronosLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.weth_arbitrum_sepolia_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.wethArbitrumSepoliaLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaCronosEid %>",
+    "<%= hexZeroPad(imports.reyaCronosLanes.settings.wethArbitrumSepoliaOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaCronosLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wbtc_arbitrum_sepolia_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.wbtcArbitrumSepoliaLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaCronosEid %>",
+    "<%= hexZeroPad(imports.reyaCronosLanes.settings.wbtcArbitrumSepoliaOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaCronosLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.wsteth_arbitrum_sepolia_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.wstethArbitrumSepoliaLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaCronosEid %>",
+    "<%= hexZeroPad(imports.reyaCronosLanes.settings.wstethArbitrumSepoliaOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaCronosLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.usde_arbitrum_sepolia_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.usdeArbitrumSepoliaLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaCronosEid %>",
+    "<%= hexZeroPad(imports.reyaCronosLanes.settings.usdeArbitrumSepoliaOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaCronosLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]
+
+[invoke.susde_arbitrum_sepolia_lockbox_set_peer]
+target = ["<%= imports.lanes.settings.susdeArbitrumSepoliaLockbox %>"]
+abi = "<%= settings.collateralOftPeerAbi %>"
+fromCall.func = "defaultAdmin"
+func = "setPeer"
+args = [
+    "<%= settings.reyaCronosEid %>",
+    "<%= hexZeroPad(imports.reyaCronosLanes.settings.susdeArbitrumSepoliaOft, 32) %>",
+]
+depends = [
+    "pull.lanes",
+    "pull.reyaCronosLanes",
+    "var.collateral_oft_abis",
+    "var.collateral_oft_chains",
+]

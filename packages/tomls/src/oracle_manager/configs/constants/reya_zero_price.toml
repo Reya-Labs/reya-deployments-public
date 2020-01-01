@@ -1,0 +1,20 @@
+# A CONSTANT node that always answers 0. It prices REYA in margin pool 1
+# (collateral_pools/collateral_pool_1/tokens/reya.toml): a token listed in the pool so that it is an ordinary
+# pool row, with no margin value. The node has no parent and no feed. A constant node stamps the block time
+# on every read, so it cannot go stale and needs no maximum stale duration.
+#
+# The node id depends only on the node's type and value, so one such node serves every token priced at zero.
+# Included from oracle_manager/mainnet.toml and not from nodes.toml, which devnet shares.
+[invoke.oracle_manager_register_node_reya_zero_price]
+target = ["OracleManagerProxy"]
+fromCall.func = "owner"
+func = "registerNode"
+args = [
+    "<%= settings.ORACLE_MANAGER_NODE_TYPE_CONSTANT %>",
+    "<%= defaultAbiCoder.encode(['uint256'], [parseEther('0')]) %>",
+    [
+    ],
+]
+var.reyaZeroPriceNodeId.event = "NodeRegistered"
+var.reyaZeroPriceNodeId.arg = 0
+depends = ["invoke.upgrade_oracle_manager_proxy"]

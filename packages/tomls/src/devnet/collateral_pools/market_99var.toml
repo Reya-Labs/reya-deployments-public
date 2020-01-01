@@ -1,0 +1,209 @@
+# Market 99 VAR (Variational, pre-market, perpOB), devnet only, created after XTEN (98). Same step
+# sequence as ANT (market_97ant.toml): create on PassivePerp, open and guard the market's own
+# collateral pool and market flag, configure, then merge into CP1. Priced like LIT (95) and the other
+# crypto markets: the Stork VARUSDMARK leaf divided by USDCUSD. Parameters: [var.market_99var]
+# and [var.xten_var_stork] in the devnet omnibus.
+#####################################
+# Oracle: VAR/USD mark (Stork) and VAR/USDC (divided by USDC/USD), as LIT (market_95lit.toml)
+#####################################
+[invoke.oracle_manager_register_node_var_usd_mark_stork]
+target = ["OracleManagerProxy"]
+fromCall.func = "owner"
+func = "registerNode"
+args = [
+    "<%= settings.ORACLE_MANAGER_NODE_TYPE_STORK_OFFCHAIN_LOOKUP %>",
+    "<%= defaultAbiCoder.encode(['address','string'], [contracts.OracleAdaptersProxy.address, settings.storkAssetPairIdVARMark]) %>",
+    [
+    ],
+]
+var.varUsdMarkNodeIdStork.event = "NodeRegistered"
+var.varUsdMarkNodeIdStork.arg = 0
+depends = ["invoke.upgrade_oracle_manager_proxy"]
+
+[invoke.oracle_manager_var_usd_mark_stork_max_stale_duration]
+target = ["OracleManagerProxy"]
+fromCall.func = "owner"
+func = "setMaxStaleDuration"
+args = [
+    "<%= settings.varUsdMarkNodeIdStork %>",
+    "<%= settings.varUsdMarkMaxStaleDurationStork %>",
+]
+depends = ["invoke.oracle_manager_register_node_var_usd_mark_stork"]
+
+[invoke.oracle_manager_register_node_var_usdc_mark_stork]
+target = ["OracleManagerProxy"]
+fromCall.func = "owner"
+func = "registerNode"
+args = [
+    "<%= settings.ORACLE_MANAGER_NODE_TYPE_DIV_REDUCER %>",
+    "0x",
+    [
+        "<%= settings.varUsdMarkNodeIdStork %>",
+        "<%= settings.usdcUsdNodeIdStork %>",
+    ],
+]
+var.varUsdcMarkNodeIdStork.event = "NodeRegistered"
+var.varUsdcMarkNodeIdStork.arg = 0
+depends = ["invoke.oracle_manager_var_usd_mark_stork_max_stale_duration"]
+
+[invoke.oracle_manager_var_usdc_mark_stork_max_stale_duration]
+target = ["OracleManagerProxy"]
+fromCall.func = "owner"
+func = "setMaxStaleDuration"
+args = [
+    "<%= settings.varUsdcMarkNodeIdStork %>",
+    "<%= settings.varUsdcMarkMaxStaleDurationStork %>",
+]
+depends = ["invoke.oracle_manager_register_node_var_usdc_mark_stork"]
+
+#####################################
+# Create Market
+#####################################
+[invoke.create_market_99var]
+target = ["PassivePerpProxy"]
+abi = "<%= JSON.stringify(contracts.PassivePerpProxy.abi.concat({'type': 'event', 'name': 'MarketDataUpdatedV2', 'anonymous': false, 'inputs': [{'name': 'eventSequenceNumber', 'type': 'uint128', 'indexed': true, 'internalType': 'uint128'}, {'name': 'marketId', 'type': 'uint128', 'indexed': true, 'internalType': 'uint128'}, {'name': 'marketData', 'type': 'tuple', 'indexed': false, 'internalType': 'struct Market.Data', 'components': [{'name': 'id', 'type': 'uint128', 'internalType': 'uint128'}, {'name': 'passivePoolId_DEPRECATED', 'type': 'uint128', 'internalType': 'uint128'}, {'name': 'poolAccountId_DEPRECATED', 'type': 'uint128', 'internalType': 'uint128'}, {'name': 'quoteToken', 'type': 'address', 'internalType': 'address'}, {'name': 'quoteTokenDecimals', 'type': 'uint8', 'internalType': 'uint8'}, {'name': 'lastFundingVelocity_DEPRECATED', 'type': 'int256', 'internalType': 'SD59x18'}, {'name': 'lastFundingRate_DEPRECATED', 'type': 'int256', 'internalType': 'SD59x18'}, {'name': 'lastFundingTimestamp', 'type': 'uint256', 'internalType': 'uint256'}, {'name': 'lastMTM_DEPRECATED', 'type': 'tuple', 'internalType': 'struct PriceData', 'components': [{'name': 'price', 'type': 'uint256', 'internalType': 'UD60x18'}, {'name': 'timestamp', 'type': 'uint256', 'internalType': 'uint256'}]}, {'name': 'longTrackers', 'type': 'tuple', 'internalType': 'struct FundingAndADLTrackers', 'components': [{'name': 'fundingValue', 'type': 'int256', 'internalType': 'SD59x18'}, {'name': 'baseMultiplier', 'type': 'uint256', 'internalType': 'UD60x18'}, {'name': 'adlUnwindPrice', 'type': 'uint256', 'internalType': 'UD60x18'}]}, {'name': 'shortTrackers', 'type': 'tuple', 'internalType': 'struct FundingAndADLTrackers', 'components': [{'name': 'fundingValue', 'type': 'int256', 'internalType': 'SD59x18'}, {'name': 'baseMultiplier', 'type': 'uint256', 'internalType': 'UD60x18'}, {'name': 'adlUnwindPrice', 'type': 'uint256', 'internalType': 'UD60x18'}]}, {'name': 'openInterest', 'type': 'uint256', 'internalType': 'UD60x18'}, {'name': 'logPriceMultiplier_DEPRECATED', 'type': 'int256', 'internalType': 'SD59x18'}, {'name': 'depthFactor_DEPRECATED', 'type': 'uint256', 'internalType': 'UD60x18'}, {'name': 'priceSpread_DEPRECATED', 'type': 'uint256', 'internalType': 'UD60x18'}, {'name': 'velocityMultiplier_DEPRECATED', 'type': 'uint256', 'internalType': 'UD60x18'}, {'name': 'markPrice', 'type': 'uint256', 'internalType': 'UD60x18'}, {'name': 'markPriceTimestamp', 'type': 'uint256', 'internalType': 'uint256'}, {'name': 'fundingRate', 'type': 'int256', 'internalType': 'SD59x18'}, {'name': 'fundingRateTimestamp', 'type': 'uint256', 'internalType': 'uint256'}, {'name': 'lockedClosePrice', 'type': 'uint256', 'internalType': 'UD60x18'}]}, {'name': 'blockTimestamp', 'type': 'uint256', 'indexed': false, 'internalType': 'uint256'}]})) %>"
+fromCall.func = "owner"
+func = "createMarket"
+args = ["Market VAR", "<%= settings.rusdProxyAddress %>"]
+var.market_99var.event = "MarketDataUpdatedV2"
+var.market_99var.arg = 1
+depends = [
+    "invoke.core_register_instrument_passive_perp",
+    "invoke.core_unpause",
+    "invoke.passive_perp_global_config",
+    "invoke.create_market_98xten",
+]
+
+[var.market_99var_vars]
+market99VarId = "<%= (String(settings.market_99var) === '99') ? settings.market_99var : parseUnits('0', 'assert market_99var_vars failed') %>"
+depends = ["invoke.create_market_99var"]
+
+##################################################
+# Market's Collateral Pool Feature Flags
+##################################################
+[invoke.market_99var_unpause_cp]
+target = ["CoreProxy"]
+fromCall.func = "getCollateralPoolOwner"
+fromCall.args = ["<%= settings.market99VarId %>"]
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','uint128'],[keccak256(hexlify('collateralPoolEnabled')),settings.market99VarId])) %>",
+    true,
+]
+depends = ["invoke.upgrade_core_proxy", "var.market_99var_vars"]
+
+[invoke.market_99var_set_pausers_cp]
+target = ["CoreProxy"]
+fromCall.func = "getCollateralPoolOwner"
+fromCall.args = ["<%= settings.market99VarId %>"]
+func = "setDeniers"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','uint128'],[keccak256(hexlify('collateralPoolEnabled')),settings.market99VarId])) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_core_proxy", "var.market_99var_vars"]
+
+##################################################
+# Market Feature Flags
+##################################################
+[invoke.market_99var_unpause_market]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "setFeatureFlagAllowAll"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','uint128'],[keccak256(hexlify('marketEnabled')),settings.market99VarId])) %>",
+    true,
+]
+depends = ["invoke.upgrade_core_proxy", "var.market_99var_vars"]
+
+[invoke.market_99var_set_pausers_market]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "setDeniers"
+args = [
+    "<%= keccak256(defaultAbiCoder.encode(['bytes32','uint128'],[keccak256(hexlify('marketEnabled')),settings.market99VarId])) %>",
+    [
+        "<%= settings.pauser1 %>",
+        "<%= settings.pauser2 %>",
+        "<%= settings.pauser3 %>",
+        "<%= settings.pauser4 %>",
+    ],
+]
+depends = ["invoke.upgrade_core_proxy", "var.market_99var_vars"]
+
+#####################################
+# Market Configuration
+#####################################
+[invoke.market_99var_set_cp_limits]
+target = ["CoreProxy"]
+fromCall.func = "getCollateralPoolOwner"
+fromCall.args = ["<%= settings.market99VarId %>"]
+func = "setCollateralPoolLimits"
+args = [
+    "<%= settings.market99VarId %>",
+    { maxMarkets = "1", maxCollaterals = "1" },
+]
+depends = ["invoke.create_market_99var"]
+
+##################################################
+# Market's Collateral Pool Insurance Fund
+#
+# Required BEFORE the merge: CollateralPool.merge transfers the child's
+# insurance fund into the parent's, and getInsuranceFundAccount is
+# Account.exists(insuranceFundConfig().accountId) -- an unconfigured child
+# reverts AccountNotFound("0"). (The reserved account needs no step: Core sets
+# reservedAccountId when the pool is created.)
+##################################################
+[invoke.market_99var_insurance_fund_config]
+target = ["CoreProxy"]
+fromCall.func = "getCollateralPoolOwner"
+fromCall.args = ["<%= settings.market99VarId %>"]
+func = "configureCollateralPoolInsuranceFund"
+args = [
+    "<%= settings.market99VarId %>",
+    { accountId = "<%= settings.cp1Rusd_insuranceFundAccountId %>", liquidationFee = "<%= parseEther(settings.cp1Rusd_insuranceFund_liquidationFeeUnscaled) %>" },
+]
+depends = [
+    "invoke.cp_1rusd_create_insurance_fund_account",
+    "invoke.create_market_99var",
+]
+
+#####################################
+# Market Parameters
+#####################################
+[invoke.market_99var_set_market_config]
+target = ["PassivePerpProxy"]
+fromCall.func = "owner"
+func = "setMarketConfiguration"
+args = [
+    "<%= settings.market99VarId %>",
+    { riskMatrixIndex = "<%= settings.market99Var_riskMatrixIndex %>", maxOpenBase = "<%= parseEther(settings.market99Var_maxOpenBaseUnscaled) %>", velocityMultiplier_DEPRECATED = "<%= parseEther(settings.market99Var_velocityMultiplierUnscaled) %>", oracleNodeId = "<%= settings.market99Var_oracleNodeId %>", mtmWindow_DEPRECATED = "<%= settings.market99Var_mtmWindow %>", dutchConfig = { lambda = "<%= parseEther(settings.market99Var_dutchConfig_lambdaUnscaled) %>", minBase = "<%= parseEther(settings.market99Var_dutchConfig_minBaseUnscaled) %>" }, slippageParams = { phi = "<%= parseEther(settings.market99Var_slippageParams_phiUnscaled) %>", beta = "<%= parseEther(settings.market99Var_slippageParams_betaUnscaled) %>" }, minimumOrderBase = "<%= parseEther(settings.market99Var_minimumOrderBaseUnscaled) %>", baseSpacing = "<%= parseEther(settings.market99Var_baseSpacingUnscaled) %>", priceSpacing = "<%= parseEther(settings.market99Var_priceSpacingUnscaled) %>", depthFactor_DEPRECATED = "<%= parseEther(settings.market99Var_depthFactorUnscaled) %>", maxExposureFactor_DEPRECATED = "<%= parseEther(settings.market99Var_maxExposureFactorUnscaled) %>", maxPSlippage_DEPRECATED = "<%= parseEther(settings.market99Var_maxPSlippageUnscaled) %>", markPriceMaxStaleDuration = "<%= settings.market99Var_markPriceMaxStaleDuration %>", priceSpread_DEPRECATED = "<%= parseEther(settings.market99Var_priceSpreadUnscaled) %>", volatilityIndexMultiplier_DEPRECATED = "<%= parseEther(settings.market99Var_volatilityIndexMultiplierUnscaled) %>", fundingRateMaxStaleDuration = "<%= settings.market99Var_fundingRateMaxStaleDuration %>", markPriceMaxDeviation = "<%= parseEther(settings.market99Var_markPriceMaxDeviationUnscaled) %>", fillPriceMaxDeviation = "<%= parseEther(settings.market99Var_fillPriceMaxDeviationUnscaled) %>", minFundingInterval = "<%= settings.market99Var_minFundingInterval %>" },
+]
+depends = [
+    "invoke.create_market_99var",
+    "invoke.passive_perp_market_config_system_owner",
+]
+
+##################################################
+# Merge Market's Collateral Pool into CP1
+##################################################
+[invoke.market_99var_merge_collateral_pool]
+target = ["CoreProxy"]
+fromCall.func = "owner"
+func = "mergeCollateralPools"
+args = ["<%= settings.market1EthId %>", "<%= settings.market99VarId %>"]
+depends = [
+    "invoke.market_1eth_set_cp_limits",
+    "invoke.market_99var_unpause_cp",
+    "invoke.market_99var_set_pausers_cp",
+    "invoke.market_99var_unpause_market",
+    "invoke.market_99var_set_pausers_market",
+    "invoke.market_99var_set_market_config",
+    "invoke.market_99var_set_cp_limits",
+    "invoke.market_99var_insurance_fund_config",
+]

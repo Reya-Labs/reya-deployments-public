@@ -1,0 +1,81 @@
+###############################################################################
+# Devnet chains of the collateral lanes: Reya Cronos and the two testnets its
+# collateral comes from
+#
+# Every chain's cannonfile includes this file, so each end of a lane knows the
+# other chain's endpoint id and confirmations.
+#
+# The LayerZero addresses were read from each chain's endpoint on 17 Nov 2026.
+# They are LayerZero's defaults for every lane between Reya Cronos and these
+# testnets. The lane steps set them on each contract itself, so a later change
+# of LayerZero's defaults cannot change how our contracts behave.
+#
+# - `Eid` is LayerZero's id for the chain. It is not the chain id.
+# - `Confirmations` is how many blocks a verifier waits on this chain before it
+#   attests a message sent from it. A lane's sending end uses its own chain's
+#   value and its receiving end uses the other chain's.
+# - A DVN is a LayerZero verifier. `RequiredDvn1`, `RequiredDvn2`, ... are the
+#   verifier contracts on this chain, in ascending address order, and
+#   `OptionalDvn1`, ... the optional ones. A message needs every required DVN,
+#   plus `OptionalDvnThreshold` of the optional ones. One required verifier is
+#   enough on devnet alone: it is LayerZero Labs, the only one on these testnets.
+# - `Admin` holds the admin role on our contracts on the chain, is their
+#   LayerZero delegate and owns their proxy admin. On devnet the devnet owner
+#   holds every role.
+# - `RateLimitManager1`, `Pauser1`, `Unpauser1`, ... are the holders of each
+#   role. The admin must be a rate limit manager: it sets the limits.
+#
+# After a change here, render the step files again:
+#   node packages/tomls/scripts/render-collateral-oft.mjs devnet --write
+###############################################################################
+[var.collateral_oft_chains]
+# The chain the OFTs are on.
+reyaChain = "reyaCronos"
+
+reyaCronosChainId = "89346162"
+reyaCronosEid = "40319"
+reyaCronosEndpoint = "0x6C7Ab2202C98C4227C5c46f1417D81144DA716Ff"
+reyaCronosSendLibrary = "0xd682ECF100f6F4284138AA925348633B0611Ae21"
+reyaCronosReceiveLibrary = "0xcF1B0F4106B0324F96fEfcC31bA9498caa80701C"
+reyaCronosExecutor = "0x701f3927871EfcEa1235dB722f9E608aE120d243"
+reyaCronosExecutorMaxMessageSize = "10000"
+reyaCronosConfirmations = "1"
+reyaCronosRequiredDvn1 = "0xF49d162484290EAeAd7bb8C2c7E3a6f8f52e32d6"
+reyaCronosOptionalDvnThreshold = "0"
+reyaCronosAdmin = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+reyaCronosFeeDeposit = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+reyaCronosRateLimitManager1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+reyaCronosPauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+reyaCronosUnpauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+
+arbitrumSepoliaChainId = "421614"
+arbitrumSepoliaEid = "40231"
+arbitrumSepoliaEndpoint = "0x6EDCE65403992e310A62460808c4b910D972f10f"
+arbitrumSepoliaSendLibrary = "0x4f7cd4DA19ABB31b0eC98b9066B9e857B1bf9C0E"
+arbitrumSepoliaReceiveLibrary = "0x75Db67CDab2824970131D5aa9CECfC9F69c69636"
+arbitrumSepoliaExecutor = "0x5Df3a1cEbBD9c8BA7F8dF51Fd632A9aef8308897"
+arbitrumSepoliaExecutorMaxMessageSize = "10000"
+arbitrumSepoliaConfirmations = "1"
+arbitrumSepoliaRequiredDvn1 = "0x53f488E93b4f1b60E8E83aa374dBe1780A1EE8a8"
+arbitrumSepoliaOptionalDvnThreshold = "0"
+arbitrumSepoliaAdmin = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+arbitrumSepoliaFeeDeposit = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+arbitrumSepoliaRateLimitManager1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+arbitrumSepoliaPauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+arbitrumSepoliaUnpauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+
+optimismSepoliaChainId = "11155420"
+optimismSepoliaEid = "40232"
+optimismSepoliaEndpoint = "0x6EDCE65403992e310A62460808c4b910D972f10f"
+optimismSepoliaSendLibrary = "0xB31D2cb502E25B30C651842C7C3293c51Fe6d16f"
+optimismSepoliaReceiveLibrary = "0x9284fd59B95b9143AF0b9795CAC16eb3C723C9Ca"
+optimismSepoliaExecutor = "0xDc0D68899405673b932F0DB7f8A49191491A5bcB"
+optimismSepoliaExecutorMaxMessageSize = "10000"
+optimismSepoliaConfirmations = "1"
+optimismSepoliaRequiredDvn1 = "0xd680ec569f269aa7015F7979b4f1239b5aa4582C"
+optimismSepoliaOptionalDvnThreshold = "0"
+optimismSepoliaAdmin = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+optimismSepoliaFeeDeposit = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+optimismSepoliaRateLimitManager1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+optimismSepoliaPauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"
+optimismSepoliaUnpauser1 = "0xaE173a960084903b1d278Ff9E3A81DeD82275556"

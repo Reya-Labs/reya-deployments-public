@@ -1,0 +1,193 @@
+{
+  "//": [
+    "The lanes whose peers are set, each with the libraries, the executor, the confirmations and the verifiers it was",
+    "opened with. packages/tests/scripts/collateral-oft-static.test.mjs fails while chains.toml says anything else for",
+    "a lane listed here, so that a setup step run again never re-points an open lane. List a lane right after its",
+    "peers are set: COLLATERAL_OFT_OPEN_LANES=<lane>,<lane> yarn test:collateral-oft-static. The seven lanes of",
+    "devnet were opened on 29 November 2026."
+  ],
+  "lanes": {
+    "usdcArbitrumSepolia": {
+      "lockbox": {
+        "contract": "0x874a1F181cC8233B04BaE31CE95D8632ec0CD316",
+        "sendLibrary": "0x4f7cd4DA19ABB31b0eC98b9066B9e857B1bf9C0E",
+        "receiveLibrary": "0x75Db67CDab2824970131D5aa9CECfC9F69c69636",
+        "executor": "0x5Df3a1cEbBD9c8BA7F8dF51Fd632A9aef8308897",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0x53f488E93b4f1b60E8E83aa374dBe1780A1EE8a8"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      },
+      "oft": {
+        "contract": "0x466e3E5c5d5d0B06F225DD673F03efab06C23d2A",
+        "sendLibrary": "0xd682ECF100f6F4284138AA925348633B0611Ae21",
+        "receiveLibrary": "0xcF1B0F4106B0324F96fEfcC31bA9498caa80701C",
+        "executor": "0x701f3927871EfcEa1235dB722f9E608aE120d243",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0xF49d162484290EAeAd7bb8C2c7E3a6f8f52e32d6"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      }
+    },
+    "usdcOptimismSepolia": {
+      "lockbox": {
+        "contract": "0x730C3d925b49DB0B11D0C8627d694A504B0D1229",
+        "sendLibrary": "0xB31D2cb502E25B30C651842C7C3293c51Fe6d16f",
+        "receiveLibrary": "0x9284fd59B95b9143AF0b9795CAC16eb3C723C9Ca",
+        "executor": "0xDc0D68899405673b932F0DB7f8A49191491A5bcB",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0xd680ec569f269aa7015F7979b4f1239b5aa4582C"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      },
+      "oft": {
+        "contract": "0x6ED86EdcD34bC7f533AC5330E34f7bf6d71258D5",
+        "sendLibrary": "0xd682ECF100f6F4284138AA925348633B0611Ae21",
+        "receiveLibrary": "0xcF1B0F4106B0324F96fEfcC31bA9498caa80701C",
+        "executor": "0x701f3927871EfcEa1235dB722f9E608aE120d243",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0xF49d162484290EAeAd7bb8C2c7E3a6f8f52e32d6"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      }
+    },
+    "wethArbitrumSepolia": {
+      "lockbox": {
+        "contract": "0x42F2f2d9B255e81D7154Bb5AB2a3a8CBFB2cB521",
+        "sendLibrary": "0x4f7cd4DA19ABB31b0eC98b9066B9e857B1bf9C0E",
+        "receiveLibrary": "0x75Db67CDab2824970131D5aa9CECfC9F69c69636",
+        "executor": "0x5Df3a1cEbBD9c8BA7F8dF51Fd632A9aef8308897",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0x53f488E93b4f1b60E8E83aa374dBe1780A1EE8a8"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      },
+      "oft": {
+        "contract": "0xeEF3Cdaf4Abd71D6335E3643F4605F991F9F6B37",
+        "sendLibrary": "0xd682ECF100f6F4284138AA925348633B0611Ae21",
+        "receiveLibrary": "0xcF1B0F4106B0324F96fEfcC31bA9498caa80701C",
+        "executor": "0x701f3927871EfcEa1235dB722f9E608aE120d243",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0xF49d162484290EAeAd7bb8C2c7E3a6f8f52e32d6"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      }
+    },
+    "wbtcArbitrumSepolia": {
+      "lockbox": {
+        "contract": "0xa59238a1dB90DEC5a0Cbc1602cFA708D453E1655",
+        "sendLibrary": "0x4f7cd4DA19ABB31b0eC98b9066B9e857B1bf9C0E",
+        "receiveLibrary": "0x75Db67CDab2824970131D5aa9CECfC9F69c69636",
+        "executor": "0x5Df3a1cEbBD9c8BA7F8dF51Fd632A9aef8308897",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0x53f488E93b4f1b60E8E83aa374dBe1780A1EE8a8"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      },
+      "oft": {
+        "contract": "0x8599fcd5Cbf94ef7097277C1cb9Fc9C676e30d4E",
+        "sendLibrary": "0xd682ECF100f6F4284138AA925348633B0611Ae21",
+        "receiveLibrary": "0xcF1B0F4106B0324F96fEfcC31bA9498caa80701C",
+        "executor": "0x701f3927871EfcEa1235dB722f9E608aE120d243",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0xF49d162484290EAeAd7bb8C2c7E3a6f8f52e32d6"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      }
+    },
+    "wstethArbitrumSepolia": {
+      "lockbox": {
+        "contract": "0xd8298be4BC00f1c675892e57729E217676B53112",
+        "sendLibrary": "0x4f7cd4DA19ABB31b0eC98b9066B9e857B1bf9C0E",
+        "receiveLibrary": "0x75Db67CDab2824970131D5aa9CECfC9F69c69636",
+        "executor": "0x5Df3a1cEbBD9c8BA7F8dF51Fd632A9aef8308897",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0x53f488E93b4f1b60E8E83aa374dBe1780A1EE8a8"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      },
+      "oft": {
+        "contract": "0x65BF5f308c013ADB1345642e3574E85C7007dC2D",
+        "sendLibrary": "0xd682ECF100f6F4284138AA925348633B0611Ae21",
+        "receiveLibrary": "0xcF1B0F4106B0324F96fEfcC31bA9498caa80701C",
+        "executor": "0x701f3927871EfcEa1235dB722f9E608aE120d243",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0xF49d162484290EAeAd7bb8C2c7E3a6f8f52e32d6"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      }
+    },
+    "usdeArbitrumSepolia": {
+      "lockbox": {
+        "contract": "0x6D0F397B5372AB7354f83aD95c368333DC37A324",
+        "sendLibrary": "0x4f7cd4DA19ABB31b0eC98b9066B9e857B1bf9C0E",
+        "receiveLibrary": "0x75Db67CDab2824970131D5aa9CECfC9F69c69636",
+        "executor": "0x5Df3a1cEbBD9c8BA7F8dF51Fd632A9aef8308897",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0x53f488E93b4f1b60E8E83aa374dBe1780A1EE8a8"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      },
+      "oft": {
+        "contract": "0x8F17D631d3BC7FB858B8065C0e71743F7f4d4983",
+        "sendLibrary": "0xd682ECF100f6F4284138AA925348633B0611Ae21",
+        "receiveLibrary": "0xcF1B0F4106B0324F96fEfcC31bA9498caa80701C",
+        "executor": "0x701f3927871EfcEa1235dB722f9E608aE120d243",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0xF49d162484290EAeAd7bb8C2c7E3a6f8f52e32d6"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      }
+    },
+    "susdeArbitrumSepolia": {
+      "lockbox": {
+        "contract": "0xd89dF51EB4D5bb1cE112A8af95AFcf5f9c2a0173",
+        "sendLibrary": "0x4f7cd4DA19ABB31b0eC98b9066B9e857B1bf9C0E",
+        "receiveLibrary": "0x75Db67CDab2824970131D5aa9CECfC9F69c69636",
+        "executor": "0x5Df3a1cEbBD9c8BA7F8dF51Fd632A9aef8308897",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0x53f488E93b4f1b60E8E83aa374dBe1780A1EE8a8"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      },
+      "oft": {
+        "contract": "0xc8df0E454C00f8c1C4170a9C541e7441522f9639",
+        "sendLibrary": "0xd682ECF100f6F4284138AA925348633B0611Ae21",
+        "receiveLibrary": "0xcF1B0F4106B0324F96fEfcC31bA9498caa80701C",
+        "executor": "0x701f3927871EfcEa1235dB722f9E608aE120d243",
+        "executorMaxMessageSize": "10000",
+        "sendConfirmations": "1",
+        "receiveConfirmations": "1",
+        "requiredDvns": ["0xF49d162484290EAeAd7bb8C2c7E3a6f8f52e32d6"],
+        "optionalDvns": [],
+        "optionalDvnThreshold": "0"
+      }
+    }
+  }
+}

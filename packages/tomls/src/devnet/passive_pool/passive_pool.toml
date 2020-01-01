@@ -1,0 +1,16 @@
+# Devnet's own PassivePool.
+#
+# Composed piecewise rather than from the Cronos pool stack (since removed from
+# this repository): that used a shared deploy_proxy keyed on a global
+# `settings.salt`, which would collide with the Cronos pool on this chain, and
+# pool/feature-flag configs that reference collateral tokens devnet does not
+# deploy. The upgrade, global config and open-pool steps are
+# environment-agnostic and are reused as-is.
+include = [
+    "./deploy_proxy.toml",
+    "../../passive_pool/utils/upgrade_proxy.toml",
+    "../../passive_pool/configs/global_config.toml",
+    "./feature_flags.toml",
+    "./pool_1rusd.toml",
+    "../../passive_pool/configs/open_pool.toml",
+]

@@ -1,0 +1,33 @@
+{
+  "//": [
+    "Cannon clone-source lockfile for the collateral lanes over LayerZero.",
+    "",
+    "Both refs are `clone.*` sources of packages/tomls/src/collateral_oft/**, declared in",
+    "src/collateral_oft/packages.toml. They are built from packages/collateral-oft/cannonfiles of this",
+    "repository (packages/collateral-oft/cannonfiles/build.sh).",
+    "",
+    "`deploy` is the package's deployment blob and `misc` the artifact blob it points at. The",
+    "lockboxes and OFTs are created with CREATE2 from the bytes in `misc`, so other bytes under the",
+    "same ref would be other addresses. A rebuild of the same source gives the same `misc` and a new",
+    "`deploy`, since the deployment record carries a timestamp.",
+    "",
+    "chainId 13370 is Cannon's own: a clone source is resolved there, never at the target chain.",
+    "",
+    "Published on Optimism on 29 November 2026 under these CIDs. The rehearsal and the live runner still",
+    "take them from the Cannon directory they were built in (packages/tests/scripts/collateral-oft-prime.mjs).",
+    "Priming them like every other clone source has not been tried:",
+    "  packages/tomls/scripts/prime-cannon-clone-sources.sh --lockfile src/omnibus/collateral_oft.lock.json \\",
+    "    --omnibus src/collateral_oft/devnet/reya_cronos/lanes.toml"
+  ],
+  "chainId": 13370,
+  "packages": {
+    "reya-collateral-oft:1.0.0@lockbox": {
+      "deploy": "QmNUT3YpNBUXVpBkcVFQdKFVEM1DFBD8C2QBaxxCqx3mvV",
+      "misc": "QmaKHxAXpZtB8UmdWoKZWrPMQxU3rHCPYZw56ZBXghwp5j"
+    },
+    "reya-collateral-oft:1.0.0@oft": {
+      "deploy": "QmZXUi8oUEi9tKX27ewkB24LhmneRBGCwgYiovceCfbSJ1",
+      "misc": "QmbnhUvJe8ZwBvCdh4oyijMpAwzbenqjRpGRXS5x14WxD8"
+    }
+  }
+}

@@ -1,0 +1,180 @@
+# Rendered by packages/tomls/scripts/render-collateral-oft.mjs from chains.toml and lanes.toml.
+# Do not edit: change the settings and render again.
+
+###############################################################################
+# susdeArbitrumSepolia: the OFT on reyaCronos, towards arbitrumSepolia
+#
+# Deployed, wired, given its role holders and its limits. The peer is not set
+# here: that opens the lane, and it is the peers cannonfile's one job.
+###############################################################################
+
+# The implementation and the proxy in front of it, both created with CREATE2. The proxy's constructor
+# initializes the OFT with the chain's admin, which so holds every power. Whoever sends this keeps none.
+[clone.susdeArbitrumSepoliaOft]
+source = "<%= settings.collateralOftOftPackage %>"
+targetPreset = "susde-arbitrum-sepolia"
+options.token = "<%= settings.susdeReyaErc20 %>"
+options.endpoint = "<%= settings.reyaCronosEndpoint %>"
+options.admin = "<%= settings.reyaCronosAdmin %>"
+options.feeDeposit = "<%= settings.reyaCronosFeeDeposit %>"
+options.salt = "<%= settings.susdeArbitrumSepoliaSalt %>"
+depends = [
+    "var.cannonClonePackages",
+    "var.collateral_oft_chains",
+    "var.collateral_oft_lanes",
+]
+
+# The proxy admin is the first contract the proxy creates, so its address follows from the proxy's.
+[var.susde_arbitrum_sepolia_oft]
+susdeArbitrumSepoliaOft = "<%= imports.susdeArbitrumSepoliaOft.contracts.Proxy.address %>"
+susdeArbitrumSepoliaOftImplementation = "<%= imports.susdeArbitrumSepoliaOft.contracts.Implementation.address %>"
+susdeArbitrumSepoliaOftProxyAdmin = "<%= getCreateAddress({ from: imports.susdeArbitrumSepoliaOft.contracts.Proxy.address, nonce: BigInt(1) }) %>"
+depends = ["clone.susdeArbitrumSepoliaOft"]
+
+#####################################
+# Wiring: everything is set on the contract itself, so LayerZero's defaults
+# for the lane are never relied on. Sent by the contract's LayerZero delegate.
+#####################################
+[invoke.susde_arbitrum_sepolia_oft_set_send_library]
+target = ["<%= settings.reyaCronosEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.susdeArbitrumSepoliaOft %>"]
+func = "setSendLibrary"
+args = [
+    "<%= settings.susdeArbitrumSepoliaOft %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= settings.reyaCronosSendLibrary %>",
+]
+depends = ["var.susde_arbitrum_sepolia_oft", "var.collateral_oft_abis"]
+
+# No grace period: there is no earlier library whose messages would still need to arrive.
+[invoke.susde_arbitrum_sepolia_oft_set_receive_library]
+target = ["<%= settings.reyaCronosEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.susdeArbitrumSepoliaOft %>"]
+func = "setReceiveLibrary"
+args = [
+    "<%= settings.susdeArbitrumSepoliaOft %>",
+    "<%= settings.arbitrumSepoliaEid %>",
+    "<%= settings.reyaCronosReceiveLibrary %>",
+    "0",
+]
+depends = ["invoke.susde_arbitrum_sepolia_oft_set_send_library"]
+
+# Sending: who delivers (config type 1), and which verifiers must attest after how many blocks on this
+# chain (config type 2).
+[invoke.susde_arbitrum_sepolia_oft_set_send_config]
+target = ["<%= settings.reyaCronosEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.susdeArbitrumSepoliaOft %>"]
+func = "setConfig"
+args = [
+    "<%= settings.susdeArbitrumSepoliaOft %>",
+    "<%= settings.reyaCronosSendLibrary %>",
+    [
+        { eid = "<%= settings.arbitrumSepoliaEid %>", configType = 1, config = "<%= settings.reyaCronosExecutorConfig %>" },
+        { eid = "<%= settings.arbitrumSepoliaEid %>", configType = 2, config = "<%= settings.reyaCronosSendUlnConfig %>" },
+    ],
+]
+depends = [
+    "invoke.susde_arbitrum_sepolia_oft_set_receive_library",
+    "var.reya_cronos_layerzero_configs",
+]
+
+# Receiving: the same verifiers, after the blocks they must wait on arbitrumSepolia.
+[invoke.susde_arbitrum_sepolia_oft_set_receive_config]
+target = ["<%= settings.reyaCronosEndpoint %>"]
+abi = "<%= settings.layerZeroEndpointAbi %>"
+fromCall.func = "delegates"
+fromCall.args = ["<%= settings.susdeArbitrumSepoliaOft %>"]
+func = "setConfig"
+args = [
+    "<%= settings.susdeArbitrumSepoliaOft %>",
+    "<%= settings.reyaCronosReceiveLibrary %>",
+    [
+        { eid = "<%= settings.arbitrumSepoliaEid %>", configType = 2, config = "<%= settings.reyaCronosReceiveUlnConfigFromArbitrumSepolia %>" },
+    ],
+]
+depends = ["invoke.susde_arbitrum_sepolia_oft_set_send_config"]
+
+# The gas every send must pay for on the source chain, where a transfer unlocks: for a plain transfer
+# (message type 1), and for one that carries a follow-up call (type 2). Nothing on a source chain takes such a
+# call, so no gas is enforced for the call itself. Without a minimum for type 2, a sender could pay for almost
+# no gas: the tokens would be burnt on Reya and the unlock would wait until someone delivered it again.
+[invoke.susde_arbitrum_sepolia_oft_set_enforced_options]
+target = ["susdeArbitrumSepoliaOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setEnforcedOptions"
+args = [
+    [
+        { eid = "<%= settings.arbitrumSepoliaEid %>", msgType = 1, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128'], [3, 1, 17, 1, settings.susdeArbitrumSepoliaReceiveOnSourceGas]) %>" },
+        { eid = "<%= settings.arbitrumSepoliaEid %>", msgType = 2, options = "<%= solidityPack(['uint16', 'uint8', 'uint16', 'uint8', 'uint128'], [3, 1, 17, 1, settings.susdeArbitrumSepoliaReceiveOnSourceWithCallGas]) %>" },
+    ],
+]
+depends = ["invoke.susde_arbitrum_sepolia_oft_set_receive_config"]
+
+#####################################
+# Roles: the holders chains.toml names. The roles that skip, clear, burn or
+# nilify a message, and the one that sets fees, are given to nobody.
+#####################################
+[invoke.susde_arbitrum_sepolia_oft_grant_rate_limit_manager_1]
+target = ["susdeArbitrumSepoliaOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('RATE_LIMITER_MANAGER_ROLE')) %>",
+    "<%= settings.reyaCronosRateLimitManager1 %>",
+]
+depends = ["invoke.susde_arbitrum_sepolia_oft_set_enforced_options"]
+
+[invoke.susde_arbitrum_sepolia_oft_grant_pauser_1]
+target = ["susdeArbitrumSepoliaOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('PAUSER_ROLE')) %>",
+    "<%= settings.reyaCronosPauser1 %>",
+]
+depends = ["invoke.susde_arbitrum_sepolia_oft_grant_rate_limit_manager_1"]
+
+[invoke.susde_arbitrum_sepolia_oft_grant_unpauser_1]
+target = ["susdeArbitrumSepoliaOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "grantRole"
+args = [
+    "<%= keccak256(hexlify('UNPAUSER_ROLE')) %>",
+    "<%= settings.reyaCronosUnpauser1 %>",
+]
+depends = ["invoke.susde_arbitrum_sepolia_oft_grant_pauser_1"]
+
+#####################################
+# Limits: per lane, gross, with no exemptions. A new contract lets nothing
+# through until its lane has limits, and every destination without limits of
+# its own stays closed.
+#####################################
+# Brings the lane's usage up to date, so that what was used under earlier limits is counted at their rate.
+# The step's name ends in a fingerprint of the limits below. A change of limits so renames it, and Cannon
+# runs it again before it sets the new ones.
+[invoke.susde_arbitrum_sepolia_oft_checkpoint_rate_limits_6187b073]
+target = ["susdeArbitrumSepoliaOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "checkpointRateLimits"
+args = [["<%= settings.arbitrumSepoliaEid %>"]]
+depends = ["invoke.susde_arbitrum_sepolia_oft_grant_unpauser_1"]
+
+# What the OFT lets out is what leaves Reya, and what it accepts is what arrives from the source chain.
+# The lane has its own limits (not the contract-wide default), each direction is counted on its own (no
+# netting), and nobody is let past them.
+[invoke.susde_arbitrum_sepolia_oft_set_rate_limits]
+target = ["susdeArbitrumSepoliaOft.Proxy"]
+fromCall.func = "defaultAdmin"
+func = "setRateLimitConfigs"
+args = [
+    [
+        { id = "<%= settings.arbitrumSepoliaEid %>", config = { overrideDefaultConfig = true, outboundEnabled = true, inboundEnabled = true, netAccountingEnabled = false, addressExemptionEnabled = false, outboundLimit = "<%= parseUnits(settings.susdeArbitrumSepoliaReyaToSourceSend, parseInt(settings.susdeDecimals)) %>", inboundLimit = "<%= parseUnits(settings.susdeArbitrumSepoliaSourceToReyaReceive, parseInt(settings.susdeDecimals)) %>", outboundWindow = "<%= settings.susdeArbitrumSepoliaWindow %>", inboundWindow = "<%= settings.susdeArbitrumSepoliaWindow %>" } },
+    ],
+]
+depends = ["invoke.susde_arbitrum_sepolia_oft_checkpoint_rate_limits_6187b073"]

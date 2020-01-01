@@ -1,0 +1,5 @@
+include = [
+    "rotations/06082025/introduce.toml",
+    # 18 December 2026: production's four API executor wallets (docs/releases/api-executor-rotation.md).
+    "rotations/18122026/api_executors.toml",
+]

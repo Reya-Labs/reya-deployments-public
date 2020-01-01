@@ -1,0 +1,65 @@
+# custom_leverage on the orders gateway (reya-network #770). Mainnet only; devnet opens its own in
+# ../../devnet/orders_gateway/feature_flags.toml.
+#
+# The flag gates setAccountMarketCustomRisk, through which the API relays the custom risk values that
+# accounts' owners and trading wallets sign. The API relays each one from the wallet of the executor
+# pod that took the request, so the flag opens to one wallet per pod (custom_leverage_relayers in
+# ../../omnibus/reya_network.toml): production's four and staging's one, which runs against
+# mainnet's contracts. Never allowAll: a payload carries no nonce, so whoever may relay may also
+# replay a recent one until its deadline. Each step runs after the gateway upgrade that brings the
+# check.
+
+# Production API executor, pod reya-executor-0
+[invoke.orders_gateway_enable_custom_leverage_relayer_1]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.custom_leverage_relayer1 %>",
+]
+depends = ["invoke.upgrade_orders_gateway_proxy"]
+
+# Production API executor, pod reya-executor-1
+[invoke.orders_gateway_enable_custom_leverage_relayer_2]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.custom_leverage_relayer2 %>",
+]
+depends = ["invoke.upgrade_orders_gateway_proxy"]
+
+# Production API executor, pod reya-executor-2
+[invoke.orders_gateway_enable_custom_leverage_relayer_3]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.custom_leverage_relayer3 %>",
+]
+depends = ["invoke.upgrade_orders_gateway_proxy"]
+
+# Production API executor, pod reya-executor-3
+[invoke.orders_gateway_enable_custom_leverage_relayer_4]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.custom_leverage_relayer4 %>",
+]
+depends = ["invoke.upgrade_orders_gateway_proxy"]
+
+# Staging API executor, pod reya-executor-0
+[invoke.orders_gateway_enable_custom_leverage_relayer_5]
+target = ["OrdersGatewayProxy"]
+fromCall.func = "owner"
+func = "addToFeatureFlagAllowlist"
+args = [
+    "<%= keccak256(hexlify('custom_leverage')) %>",
+    "<%= settings.custom_leverage_relayer5 %>",
+]
+depends = ["invoke.upgrade_orders_gateway_proxy"]
